@@ -21,7 +21,7 @@ Two ways to get symbols to Bugsee, and the choice is the same on every platform:
 
 The plugins shell out to `bugsee-cli` underneath (the .NET MSBuild target excepted), so those paths upload the same thing as the CLI. See [`bugsee-cli`](../bugsee-cli/SKILL.md) for install, flags, exit codes, and version floors.
 
-**Whichever path you take, the artifact's version and build number must match the build that shipped.** A mismatch uploads a symbol that is accepted and then never resolves a crash — the most common reason traces stay raw after a "successful" upload.
+**Whichever path you take, the artifact's version and build number must match the build that shipped.** A mismatch uploads a symbol that is accepted and then never resolves a crash — the most common reason traces stay raw after a "successful" upload. (JavaScript source maps are the exception: they are matched by debug ID, with version/build only as fallback join keys.)
 
 ## Invoke This Skill When
 
@@ -145,7 +145,7 @@ Use `bugsee-cli` for React Native only when the bundle is emitted with a `.js` n
 Pin the CLI rather than floating on latest — current release **0.9.0** (`@bugsee/cli`; the legacy `@bugsee/bugsee-cli` name is frozen at 0.8.2 and will not install 0.9.0):
 
 ```bash
-npm i -D @bugsee/cli@0.9.0     # then: npx bugsee-cli sourcemaps inject ...
+npm i -D --save-exact @bugsee/cli@0.9.0     # then: npx bugsee-cli sourcemaps inject ...
 # one-shot without a project install: npx @bugsee/cli@0.9.0  (bare npx bugsee-cli E404s)
 ```
 
@@ -231,4 +231,4 @@ Use **`list_symbols`** to inventory what is uploaded for an application, and **`
 
 5. **Dashboard.** Open the new issue at <https://app.bugsee.com> and confirm application frames show file, symbol, and line — not hex addresses, minified names, or `<unknown>`.
 
-6. **Issue tools.** With the MCP server connected, call `list_issues` (pass `version` when you know it). Issues still waiting on symbols have `symbolication_status` of `"missing_sym"` and often an empty `key` — pass the `id` to `get_issue` as `issue_id`. After a new crash on the matching build, call **`get_issue`** (by key, or `issue_id` if the key is empty). Read the Exception section (add `include_all_threads: true` when you need the rest of the dump). Readable traces map to source; still-raw frames mean the version/build (or UUID) did not match — re-upload with the correct `--version` / `--build` (and `--uuid` when required) and repeat from step 4.
+6. **Issue tools.** With the MCP server connected, call `list_issues` (pass `version` when you know it). Issues still waiting on symbols have `symbolication_status` of `"missing_sym"` and often an empty `key` — pass the `id` to `get_issue` as `issue_id`. After a new crash on the matching build, call **`get_issue`** (by key, or `issue_id` if the key is empty). Read the Exception section (add `include_all_threads: true` when you need the rest of the dump). Readable traces map to source; still-raw frames mean the version/build (or UUID) did not match — re-upload with the correct `--version` / `--build` (and `--uuid` when required) and repeat from step 4. For JavaScript source maps check the debug ID instead (`bugsee-cli sourcemaps inject` before the upload; see `bugsee-javascript-sdk`).

@@ -20,7 +20,7 @@ this plugin and must not be used for version pins or the iOS SPM URL.
 
 | Router | What it does |
 |---|---|
-| [`bugsee-sdk-setup`](skills/bugsee-sdk-setup/SKILL.md) | Set up Bugsee in any mobile or cross-platform project. |
+| [`bugsee-sdk-setup`](skills/bugsee-sdk-setup/SKILL.md) | Set up Bugsee in any mobile, cross-platform, web, Node.js, Electron or other JavaScript project. |
 | [`bugsee-workflow`](skills/bugsee-workflow/SKILL.md) | Debug Bugsee issues, inspect builds, and keep stack traces readable. |
 
 ## SDK Setup

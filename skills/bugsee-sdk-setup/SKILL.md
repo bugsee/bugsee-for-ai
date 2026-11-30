@@ -1,6 +1,6 @@
 ---
 name: bugsee-sdk-setup
-description: Set up Bugsee in any mobile or cross-platform project. Detects the user's platform and loads the right SDK skill. Use when asked to add Bugsee, install a Bugsee SDK, or set up bug reporting, crash reporting, or video recording in an app.
+description: Set up Bugsee in any mobile, cross-platform, web, Node.js, Electron or other JavaScript project. Detects the user's platform and loads the right SDK skill. Use when asked to add Bugsee, install a Bugsee SDK, or set up bug reporting, crash reporting, or video recording in an app.
 license: MIT
 role: router
 allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
@@ -65,14 +65,15 @@ When more than one SDK could match, prefer the more specific one:
 - **.NET MAUI** (`*.csproj` with `net*-ios`/`net*-android` target frameworks) → `bugsee-dotnet-sdk`
 - **Xamarin** (`*.csproj` referencing `Xamarin.*`, `Xamarin.Forms`) → `bugsee-xamarin-sdk`
 - **Kotlin Multiplatform** (`*.gradle.kts` with `kotlin("multiplatform")`, `bugsee-kotlin-multiplatform`) → `bugsee-kmp-sdk`
+- **Capacitor / Ionic-on-Capacitor** (`@capacitor/core`, `capacitor.config.*`, with native `android/` and `ios/` projects) → **no dedicated skill**: do not route to the bare Android/iOS skills or the JavaScript wizard; tell the user and point to the [Bugsee Docs](https://docs.bugsee.com/).
 - **Android only** (`build.gradle`/`build.gradle.kts` with the Android plugin, no cross-platform framework) → `bugsee-android-sdk` (7.x, the current SDK). Use `bugsee-android-sdk-6x` **only** when the app is pinned to the 6.x line or the user explicitly asks for the 6.x / legacy SDK.
 - **iOS only** (`Podfile`, `*.xcodeproj`/`*.xcworkspace`, no cross-platform framework) → `bugsee-ios-sdk` (7.x, the current SDK). Use `bugsee-ios-sdk-6x` **only** when the app is pinned to the 6.x line (iOS 12–14 support, CocoaPods or Carthage) or the user explicitly asks for the 6.x / legacy SDK.
-- **JavaScript runtimes** (`package.json` with no `react-native`/Cordova markers: `@bugsee/*`, `electron`, `next`, `express`, `vite`, a plain web or Node/Bun project) → `bugsee-javascript-sdk` (public beta). Check `react-native` and Cordova first; those win. Deno is not supported.
+- **JavaScript runtimes** (`package.json` for a plain web, Node or Bun project, `@bugsee/bugsee` or a `@bugsee/<adapter>` package (not `@bugsee/cli`, which React Native, Cordova and Capacitor projects also use), `electron`, `next`, `express`, `vite`, …) → `bugsee-javascript-sdk` (public beta). Check the markers above first; React Native and Cordova win for the project that contains them. Detection is **per package/workspace**: a mobile app plus a separate web or Node backend in one repo is two targets, and the backend/web package gets `bugsee-javascript-sdk`. **Capacitor / Ionic-on-Capacitor** (`@capacitor/core`, `capacitor.config.*`) is **not** a JavaScript-SDK project (its web layer runs in a native WebView): do not use the JS wizard; tell the user there is no dedicated skill and point them to the [Bugsee Docs](https://docs.bugsee.com/). Deno is not supported.
 - **No match** → point the user to the [Bugsee Docs](https://docs.bugsee.com/).
 
 ## Quick Lookup
 
-Match the project to a skill by keywords.
+Match the project to a skill by keywords. When several rows match (many mobile/hybrid projects are also JavaScript), the Platform Detection Priority above wins; the JavaScript row is the last resort.
 
 | Keywords | Skill |
 |---|---|
@@ -85,9 +86,9 @@ Match the project to a skill by keywords.
 | unity, c#, game, il2cpp, mono | `bugsee-unity-sdk` |
 | .net, maui, dotnet, blazor hybrid | `bugsee-dotnet-sdk` |
 | xamarin, xamarin.forms, xamarin.ios, xamarin.android | `bugsee-xamarin-sdk` |
-| cordova, phonegap, ionic, config.xml | `bugsee-cordova-sdk` |
+| cordova, phonegap, ionic (Cordova only; Ionic-on-Capacitor has no skill here), config.xml | `bugsee-cordova-sdk` |
 | kmp, kotlin multiplatform, compose multiplatform, shared module | `bugsee-kmp-sdk` |
-| javascript, typescript, web, browser, node, nodejs, bun, electron, next.js, nuxt, remix, sveltekit, astro, react, vue, angular, svelte, express, fastify, nestjs, cloudflare workers, vercel edge, source maps, @bugsee/bugsee | `bugsee-javascript-sdk` |
+| javascript, typescript, browser, node, nodejs, bun, electron, next.js, nuxt, remix, sveltekit, astro, reactjs (web), vue, angular, svelte, express, fastify, nestjs, cloudflare workers, vercel edge, @bugsee/bugsee | `bugsee-javascript-sdk` |
 
 ---
 

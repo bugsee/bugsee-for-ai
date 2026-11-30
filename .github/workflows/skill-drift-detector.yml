@@ -73,6 +73,7 @@ jobs:
             repo: bugsee/bugsee-compose         # VERIFY (KMP/Compose source)
           - skill: bugsee-javascript-sdk
             repo: bugsee/bugsee-javascript      # public; default branch main (checked with gh api)
+            # NOTE: the skill pins the published beta and marks main-only features [next beta]; the agent reads main, so do not strip those markers until the feature ships in npm.
     steps:
       - name: Checkout (this repo, read-only)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
