@@ -17,7 +17,7 @@ Opinionated wizard for the **Bugsee JavaScript SDK**: one SDK family for browser
 ## Status — read first
 
 - **Public beta.** Packages are published to npm under the `@bugsee` scope as `0.1.0-beta.N` (re-verified 2026-11-30: `@bugsee/bugsee` dist-tags `latest` and `beta` both point to `0.1.0-beta.9`). APIs can change between betas; check `npm view @bugsee/bugsee dist-tags` and pin the exact version you install.
-- This skill was written from the SDK monorepo (`github.com/bugsee/bugsee-javascript`, `main`): package READMEs, `docs/PROGRESS.md`, `docs/source-maps-usage.md`, the launch option definitions in `packages/browser/src/launch.ts` and `packages/node/src/launch.ts`, and the changesets. **No docs.bugsee.com page for the JavaScript SDK was verified** — do not cite or invent one. The JavaScript platform spec page (`sdk/reporting/platforms/javascript.md`) was also not present in the specs repo checkout used, so wire-level facts here come from the SDK repo only.
+- This skill was written from the SDK monorepo (`github.com/bugsee/bugsee-javascript`, `main`): package READMEs, `docs/PROGRESS.md`, `docs/source-maps-usage.md`, the launch option definitions in `packages/browser/src/launch.ts` and `packages/node/src/launch.ts`, and the changesets. **No docs.bugsee.com page for the JavaScript SDK was verified** — do not cite or invent one. It was also checked against the platform spec `sdk/reporting/platforms/javascript.md` on `bugsee/specs` `main` (status "Proposed"; its browser environment-key section is marked pending and not verified as deployed server-side).
 - Not verified here: that the production backend accepts every report kind from every runtime. Always finish with the Verification step and confirm a report really arrives.
 - **Deno is not supported** (dropped). Do not set Deno projects up with this SDK.
 - Do not mention or compare other monitoring vendors; do not offer migration aliases.
@@ -42,7 +42,7 @@ ls next.config.* nuxt.config.* astro.config.* svelte.config.* vite.config.* webp
 grep -i bugsee package.json
 ```
 
-Pick the target from dependencies, most specific first:
+**Precedence.** An edge/Workers target wins over any server framework in the same project: if `wrangler.toml`/`wrangler.jsonc`, `@cloudflare/workers-types`, or a Vercel Edge runtime is present, use the **Edge** recipe (`@bugsee/cloudflare` / `@bugsee/vercel-edge`) even when `hono` (or another framework) is also a dependency — the Hono/Node adapters are for Node and Bun, and the `@bugsee/hono` README sends edge runtimes to the edge packages. Then pick the target from dependencies, most specific first:
 
 | Found in the project | Package to install | Recipe |
 |---|---|---|
@@ -50,15 +50,21 @@ Pick the target from dependencies, most specific first:
 | `next` | `@bugsee/nextjs` | Next.js |
 | `nuxt` | `@bugsee/nuxt` | Nuxt |
 | `@remix-run/*` / `react-router` framework mode | `@bugsee/remix` | Remix |
-| `@sveltejs/kit` | `@bugsee/sveltekit` | SvelteKit |
+| `@sveltejs/kit` | `@bugsee/sveltekit` | SvelteKit (edge deployments: see its recipe) |
 | `astro` | `@bugsee/astro` | Astro |
 | `@angular/core` | `@bugsee/angular` | Angular |
 | `react` / `preact` | `@bugsee/react` | React |
 | `vue` | `@bugsee/vue` | Vue |
 | `svelte` | `@bugsee/svelte` | Svelte |
 | `solid-js` | `@bugsee/solid` | Solid |
-| `express`, `fastify`, `@nestjs/core`, `hono`, `koa`, `@hapi/hapi`, `elysia` | `@bugsee/<framework>` | Node server / Bun |
-| `wrangler.toml` / `@cloudflare/workers-types` | `@bugsee/cloudflare` | Edge |
+| `express` | `@bugsee/express` | Node server / Bun |
+| `fastify` | `@bugsee/fastify` | Node server / Bun |
+| `@nestjs/core` | `@bugsee/nestjs` (not `@bugsee/nest`, not `@bugsee/core`) | Node server / Bun |
+| `hono` (Node/Bun only) | `@bugsee/hono` | Node server / Bun |
+| `koa` | `@bugsee/koa` | Node server / Bun |
+| `@hapi/hapi` | `@bugsee/hapi` | Node server / Bun |
+| `elysia` | `@bugsee/elysia` | Node server / Bun |
+| `wrangler.toml` / `@cloudflare/workers-types` (even with `hono`) | `@bugsee/cloudflare` | Edge |
 | Vercel Edge function (non-Next) | `@bugsee/vercel-edge` | Edge |
 | Web Worker / Service Worker script | `@bugsee/webworker` | called from inside the worker |
 | Plain browser bundle (Vite/webpack/esbuild) | `@bugsee/bugsee` | Browser |
@@ -153,7 +159,7 @@ Optional: wrap middleware with `withBugseeMiddleware` from `@bugsee/nextjs/middl
 - **Nuxt:** `modules: ['@bugsee/nuxt']` and `bugsee: { appToken: process.env.BUGSEE_TOKEN }` in `nuxt.config.ts` (the token goes to public runtime config).
 - **Astro:** `integrations: [bugsee({ appToken: process.env.BUGSEE_TOKEN, runtime: 'node' })]` (`'edge'` for Vercel/Cloudflare).
 - **Remix / React Router 7:** `registerServer(token)` from `@bugsee/remix/server` + `export { handleError } from '@bugsee/remix'` in `entry.server.tsx`; `registerClient(token)` + `<HydratedRouter onError={bugseeOnError} />` from `@bugsee/remix/client`. Remix v2: call `captureRemixErrorBoundaryError(useRouteError())` in the root `ErrorBoundary`.
-- **SvelteKit:** `registerServer` from `@bugsee/sveltekit/server` plus `handle`/`handleErrorWithBugsee` in `hooks.server.ts`; `registerClient`/`handleErrorWithBugsee` from `@bugsee/sveltekit/client` in `hooks.client.ts`.
+- **SvelteKit:** `registerServer` from `@bugsee/sveltekit/server` plus `handle`/`handleErrorWithBugsee` in `hooks.server.ts`; `registerClient`/`handleErrorWithBugsee` from `@bugsee/sveltekit/client` in `hooks.client.ts`. **Edge deployments** (Cloudflare/Vercel adapters): use `registerServerEdge` and `createEdgeHandle` from `@bugsee/sveltekit/edge` in place of `registerServer` and `handle`.
 
 ### Node.js server (including Express)
 
@@ -166,7 +172,8 @@ npm install @bugsee/express@0.1.0-beta.9     # or @bugsee/bugsee for a plain Nod
 import { launch, setupExpress } from '@bugsee/express';
 import express from 'express';
 
-launch(process.env.BUGSEE_APP_TOKEN);   // returns the client synchronously
+const token = process.env.BUGSEE_APP_TOKEN;
+if (token) launch(token);                // returns the client synchronously; skip when unset
 
 const app = express();
 setupExpress(app);                       // request context + http.server transaction + error handler (appended on first request)
@@ -174,7 +181,7 @@ setupExpress(app);                       // request context + http.server transa
 app.listen(3000);
 ```
 
-Other backends follow the same shape with `setupFastify(app)`, `setupNest(app)` (after `NestFactory.create`), `setupHono(app)`, `setupKoa(app)` (register first), `setupHapi(server)` (before `server.start()`), `setupElysia(app)`. Adapter options: `user: (req) => string | undefined` (end-user identity, off by default), `shouldReport(err)` (default: no status or 5xx reported, 4xx skipped), `autoErrorHandler: false` (Express: then call `setupExpressErrorHandler(app)` before your own error middleware).
+`setupExpress` is a transparent no-op when no SDK was launched, so skipping `launch` for an unset token is safe. Other backends follow the same shape with `setupFastify(app)`, `setupNest(app)` (after `NestFactory.create`), `setupHono(app)`, `setupKoa(app)` (register first), `setupHapi(server)` (before `server.start()`), `setupElysia(app)`. Adapter options: `user: (req) => string | undefined` (end-user identity, off by default), `shouldReport(err)` (default: no status or 5xx reported, 4xx skipped), `autoErrorHandler: false` (Express: then call `setupExpressErrorHandler(app)` before your own error middleware).
 
 Incoming HTTP requests are auto-instrumented on Node (`node:http` server patch) and `Bun.serve` by default (`instrumentIncomingRequests: true`); adapters add route-pattern naming and error capture. A plain Node app without an adapter still gets crash capture (uncaught exceptions, unhandled rejections), console and `node:http` capture. Reports are buffered on disk (`dataDir`, default `<os tmpdir>/bugsee`) so a crash can be recovered on the next start; set `dataDir` to a writable, persistent path in containers.
 
@@ -186,7 +193,8 @@ bun add @bugsee/bun@0.1.0-beta.9
 
 ```ts
 import { launch } from '@bugsee/bun';
-const bugsee = launch(process.env.BUGSEE_APP_TOKEN, { appVersion: '1.0.0' });
+const token = process.env.BUGSEE_APP_TOKEN;
+const bugsee = token ? launch(token, { appVersion: '1.0.0' }) : undefined;
 ```
 
 Same options as Node. `captureLocalVariables` is always off on Bun. With a backend adapter on Bun, install `@bugsee/bugsee` too and import `launch` from `@bugsee/bugsee/bun`, while `setupExpress`/`setupHono`/… still come from the adapter package.
@@ -201,7 +209,8 @@ npm install @bugsee/electron@0.1.0-beta.9    # no @bugsee/bugsee needed; no depe
 // main.ts
 import { launchMain } from '@bugsee/electron/main';
 import { app, crashReporter, ipcMain } from 'electron';
-launchMain(process.env.BUGSEE_APP_TOKEN!, { ipcMain, app, crashReporter });
+const token = process.env.BUGSEE_APP_TOKEN;
+if (token) launchMain(token, { ipcMain, app, crashReporter });
 ```
 
 ```ts
@@ -265,7 +274,7 @@ Pass options as the second argument of `launch(appToken, options)`. Defaults bel
 | `captureNetwork`, `captureNetworkBodies` | `true`, `true` | fetch/xhr/ws/sse (+ `node:http` on servers); `maxNetworkBodySize` default 20480 bytes |
 | `captureNetworkDefaultSanitizer` | `true` | built-in PII sanitizer for URLs/headers/bodies. A `setNetworkEventFilter` **replaces** it; compose with `getDefaultNetworkSanitizer()` |
 | `captureBreadcrumbs` | `true` | UI interaction breadcrumbs included in the browser |
-| `captureSystemTraces`, `captureSystemEvents` | `true` | |
+| `captureSystemTraces`, `captureSystemEvents` | `true` | not produced at all on web/service workers and Cloudflare/Vercel edge (no `traces.system`/`events.system` files there, per the spec) |
 | `captureInteractions`, `captureViewHierarchy` (browser) | `true` | interactions go to the `input` stream, never `events.user` |
 | `detectCrashes` | `true` | window errors + unhandled rejections |
 | `detectHttpErrors` | `false` | report HTTP 5xx once per session per (method, templated URL, status) |
@@ -283,8 +292,8 @@ Pass options as the second argument of `launch(appToken, options)`. Defaults bel
 
 - Replay masking is **fail-closed**: `maskAllText`, `maskAllInputs`, `blockAllMedia` all default `true` (iframes become empty placeholders). Relax per element/selector (`maskTextSelector`, `blockSelector`, `ignoreSelector`, `.bugsee-show`), not globally. Canvas replay is a separate opt-in add-on (`replay: { canvas: true }`, `@bugsee/replay-canvas`).
 - `captureLocalVariables` and `captureSourceContext` (Node) are **off** by default on purpose; only `true`/an options object enables them.
-- Opt-in, default **off**, only boolean `true` enables: `capturePermissions` (`app.permissions` — read-only Permissions API snapshot taken once at idle, never prompts), `captureGpu` (`hardware.gpu` from WebGPU; requesting an adapter can start the browser GPU process), `captureUserIdle` (`user_idle_state`, only if the page already holds the permission), `captureDiskSpace`, `persistUserIdentifier`.
-- On by default: `captureEnvironmentHints` (a private-browsing *heuristic* behind the `private_mode_detected` event, never certain) and `captureUrl` (sanitized page address as the `url` trace; add `urlSanitizer` if paths carry secrets — the default does not redact ids/emails in path segments).
+- Opt-in, default **off**, only boolean `true` enables: `capturePermissions` (`app.permissions` — read-only Permissions API snapshot taken once at idle, never prompts), `captureGpu` (`hardware.gpu` from WebGPU; requesting an adapter can start the browser GPU process), `captureUserIdle` (`user_idle_state`: Chromium only, secure context, and only if the page already holds the `idle-detection` permission), `captureDiskSpace`, `persistUserIdentifier`.
+- On by default: `captureEnvironmentHints` (gates only `private_mode_detected`, a private-browsing *heuristic*, never certain; `language_changed`/`timezone_changed` are always observed; never emitted in a WebView) and `captureUrl` (sanitized page address as the `url` trace; add `urlSanitizer` if paths carry secrets — the default does not redact ids/emails in path segments).
 - Invalid values for privacy-relevant options fail safe: default-on capture switches treat an invalid value as OFF and report it through `onError`; `startInBlackout` treats it as ON.
 - Blackout: `startBlackout()`/`endBlackout()` (or `startInBlackout: true`) suppress replay/input/UI breadcrumbs/view hierarchy; logs, network, traces and events continue.
 - Filters on the client: `setNetworkEventFilter`, `setLogEventFilter`, `setBreadcrumbFilter`, `setSpanFilter` (the last scrubs/drops performance spans, e.g. an OpenTelemetry `db.statement`), `setReportHandler`. A filter that throws **drops** the item (fail-closed).
@@ -292,7 +301,7 @@ Pass options as the second argument of `launch(appToken, options)`. Defaults bel
 
 ### Environment details (browser)
 
-The environment carries the real OS/browser version from User-Agent Client Hints (the UA string itself is frozen), architecture, Android model/form factors, `navigator.languages`, `hardware.screen`, `browser.user_agent`, `automated`, `secure_context`, and so on. GPU and permission data appear **only** if you enabled `captureGpu` / `capturePermissions`. A newer environment shape needs the matching backend schema to be deployed — if new keys are missing in reports, that is a server-side gap, not an SDK bug (per the changeset; not re-verified against production).
+The environment carries the real OS/browser version from User-Agent Client Hints on Chromium (awaited at launch for at most 500 ms; Firefox and Safari fall back to parsing the user-agent string, so the precise keys are mostly absent there; the UA string itself is frozen), architecture, Android model/form factors, `navigator.languages`, `hardware.screen`, `browser.user_agent`, `automated`, `secure_context`, and so on. GPU and permission data appear **only** if you enabled `captureGpu` (WebGPU adapter info only, no WebGL fallback) / `capturePermissions` (fixed list: geolocation, notifications, camera, microphone, clipboard-read/write, persistent-storage, midi, push, screen-wake-lock; collected once at idle and merged only into reports built after it resolves). A newer environment shape needs the matching backend schema to be deployed — if new keys are missing in reports, that is a server-side gap, not an SDK bug (per the changeset; not re-verified against production).
 
 ### Dropping reports you do not want
 
@@ -327,15 +336,15 @@ Bugsee matches each frame to its map by a **debug ID** stamped into the bundle a
 
 | Build | Do this |
 |---|---|
-| **Vite** | `npm i -D @bugsee/vite-plugin`; `build: { sourcemap: true }`, `plugins: [bugseeVitePlugin({ appToken: process.env.BUGSEE_APP_TOKEN })]` |
-| **webpack** | `npm i -D @bugsee/webpack-plugin`; `devtool: 'source-map'`, `plugins: [bugseeWebpackPlugin({ appToken: process.env.BUGSEE_APP_TOKEN })]` |
+| **Vite** | `npm i -D @bugsee/vite-plugin`; `build: { sourcemap: true }`, `plugins: [bugseeVitePlugin({ appToken: process.env.BUGSEE_APP_TOKEN, failOnError: true })]` |
+| **webpack** | `npm i -D @bugsee/webpack-plugin`; `devtool: 'source-map'`, `plugins: [bugseeWebpackPlugin({ appToken: process.env.BUGSEE_APP_TOKEN, failOnError: true })]` |
 | **Rollup / esbuild / Rspack** | `bugseeRollupPlugin` / `bugseeEsbuildPlugin` / `bugseeRspackPlugin` exported from `@bugsee/bundler-plugin-core` (less exercised than the Vite/webpack plugins; Rspack needs `devtool: 'source-map'`) |
-| **Next.js** | `withBugsee(nextConfig, { appToken: process.env.BUGSEE_APP_TOKEN })` from `@bugsee/nextjs/config` in `next.config.mjs` — covers webpack and Turbopack (Turbopack: Next 15.4.0+; not with `experimental.sri`); uploads client, server and edge maps and deletes browser maps after a confirmed upload |
+| **Next.js** | `withBugsee(nextConfig, { appToken: process.env.BUGSEE_APP_TOKEN, failOnError: true })` from `@bugsee/nextjs/config` in `next.config.mjs` — covers webpack and Turbopack (Turbopack: Next 15.4.0+; not with `experimental.sri`); uploads client, server and edge maps and deletes browser maps after a confirmed upload |
 | **Angular** | `ng add @bugsee/angular`, then `npm run build:bugsee` (`bugsee-angular-upload`) |
 | **Nuxt / SvelteKit / Astro / Remix** | The adapter READMEs document no source-map step. Where the framework builds with Vite, `@bugsee/vite-plugin` is the likely route (**unverified** for these frameworks; Next.js has its own `withBugsee`). Otherwise use the CLI step and check with the doctor. |
 | **Bun bundler, tsup, tsc/swc, anything else** | CLI after the build (below) |
 
-Plugin behaviour: **without a token the plugin does nothing** (local builds unaffected); it stamps debug IDs, uploads via the bundled `bugsee-cli`, and deletes the `.map` files from the output after a confirmed upload (`deleteMaps: true`). `failOnError` defaults to `false` — a failed upload does not fail the deploy; set it `true` in CI if a missing map is unacceptable. Other options: `appVersion`, `appBuild`, `stripSourcesContent` (keep original source off Bugsee's servers; frames still resolve to file/line/column), `dryRun`, `disabled`. Settings are read from the plugin option, then the environment, then the nearest `.env.bugsee-build-plugin` (only `BUGSEE_APP_TOKEN`/`BUGSEE_APP_VERSION`/`BUGSEE_APP_BUILD`).
+Plugin behaviour: **without a token the plugin does nothing** (local builds unaffected); it stamps debug IDs, uploads via the bundled `bugsee-cli`, and deletes the `.map` files from the output after a confirmed upload (`deleteMaps: true`). `failOnError` (exists on the plugins and `withBugsee`; default `false`) controls a failed upload: by default it only warns and the build succeeds, so the `.map` files stay in the output (they embed your source unless `stripSourcesContent`) and a deploy of that directory would serve them. **Set `failOnError: true` for release builds** so a failed upload stops the build before deploy. It does not cover a missing token: with no token the plugin does nothing at all, so make the release job fail early when `BUGSEE_APP_TOKEN` is empty (e.g. `test -n "$BUGSEE_APP_TOKEN"`). Other options: `appVersion`, `appBuild`, `stripSourcesContent` (keep original source off Bugsee's servers; frames still resolve to file/line/column), `dryRun`, `disabled`. Settings are read from the plugin option, then the environment, then the nearest `.env.bugsee-build-plugin` (only `BUGSEE_APP_TOKEN`/`BUGSEE_APP_VERSION`/`BUGSEE_APP_BUILD`).
 
 CLI recipe (see [`bugsee-cli`](../bugsee-cli/SKILL.md); pin the version, `@bugsee/cli` 0.9.0 is current as of 2026-11-30):
 
@@ -344,13 +353,16 @@ npm i -D @bugsee/cli@0.9.0
 bun build ./src/index.ts --outdir dist --sourcemap=external      # any build with EXTERNAL maps
 npx bugsee-cli sourcemaps inject ./dist                           # BEFORE deploy; stamps bundle + map
 BUGSEE_APP_TOKEN=... npx bugsee-cli debug-files upload ./dist --type sourcemaps \
-    --version "$APP_VERSION" --build "$APP_BUILD"
+    --version "$APP_VERSION" --build "$APP_BUILD" \
+  && find ./dist -name '*.map' -delete                              # only after a successful upload
 ```
+
+`bugsee-cli` has no delete-after-upload flag; the plugins do that step themselves, so with the CLI you must remove the maps from the deploy output yourself (chain with `&&` so a failed upload leaves them and fails the job). The shipped bundles keep their `//# sourceMappingURL` comment pointing at a file that is no longer there, which is harmless.
 
 Gotchas:
 
 - `inject` rewrites only `.js`, `.cjs`, `.mjs`; other extensions are skipped silently (`js_injected=0`, exit 0) and the upload then fails for want of a debug ID.
-- **Subresource Integrity:** stamping after the SRI hashes are computed makes browsers refuse the script. The plugins stamp inside the build (list the Bugsee plugin before SRI plugins); the CLI refuses (exit 20) an SRI build unless `--allow-sri`; Turbopack `experimental.sri` is left unuploaded.
+- **Subresource Integrity:** stamping after the SRI hashes are computed makes browsers refuse the script. The plugins stamp inside the build (list the Bugsee plugin before SRI plugins), **and the SRI hashes must be computed over the final bundle bytes**: in a lazy-loading Vite app Vite can rewrite a chunk after a `transformIndexHtml` SRI step has hashed it, so hash in `generateBundle` with `order: 'post'` instead (otherwise the browser rejects the chunk); the CLI refuses (exit 20) an SRI build unless `--allow-sri`; Turbopack `experimental.sri` is left unuploaded.
 - Make sure the shipped bundle is the one that was stamped: no minifier/post-processing step after `inject`, and maps must be the final composed maps.
 - tsup always runs esbuild with `write: false`, so the esbuild plugin uploads nothing there — use the CLI step.
 - **Diagnose offline:** `npx --package=@bugsee/bundler-plugin-core bugsee-sourcemaps-doctor dist` (add `--json`, `--strict`, `--deployed`, `--exclude <glob>`). Always name the package; a bare `npx bugsee-sourcemaps-doctor` resolves an unrelated registry name.
@@ -405,7 +417,7 @@ Follow [`bugsee-fix-issues`](../bugsee-fix-issues/SKILL.md) for the general flow
    - `crash` — the structured crash document (frames, debug IDs)
    - `network` — captured requests (check for failed/4xx/5xx right before the error; also how a "Script error." host is identified)
    - `replay` — rrweb session replay (browser/Electron); text and inputs are masked by default, so absence of content is expected
-   - `traces.system` / `events.system` — memory, event-loop lag, `url`, `route`, `view`, connectivity, power; lifecycle events such as `page_hidden`, `private_mode_detected`, Electron `child_process_gone`
+   - `traces.system` / `events.system` — absent for web/service workers and edge reports; otherwise memory, event-loop lag, `url`, `route`, `view`, connectivity, power; lifecycle events such as `page_hidden`, `private_mode_detected`, Electron `child_process_gone`
    - `viewtree` — DOM view hierarchy at report time
    - `breadcrumbs`, `input` (SDK-captured pointer/key stream), `log`, `profile` (Node CPU profile when `profiling` is on), `performance`
    - `events.user` / `traces.user` — **application-supplied only**; they are empty unless the app calls `client.event()` / `client.trace()`
