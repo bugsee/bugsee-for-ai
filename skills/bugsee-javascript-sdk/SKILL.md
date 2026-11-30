@@ -74,7 +74,10 @@ Rules that apply to every row:
 
 - A framework adapter **depends on and re-exports `@bugsee/bugsee`** (Electron has its own packages and does not need it). Install the adapter alone and import `launch` from it; do not add `@bugsee/bugsee` as well (exception: on Bun with a backend adapter, see Bun).
 - `@bugsee/browser`, `@bugsee/node`, `@bugsee/webview`, `@bugsee/replay` and `@bugsee/performance` are internal building blocks; do not install them directly.
-- **App token.** Each Bugsee application has one token (dashboard → app settings). Register the JavaScript app as type `javascript`. Treat the token as build configuration: it is not a server secret (browser bundles ship it), but read it from an environment variable rather than hard-coding it. Use a separate token per environment where the project has staging/production.
+- **App token — one token, one naming convention.** Each Bugsee application has one token (dashboard → app settings; register the app as type `javascript`; use a separate application/token per environment if you have staging and production). It is the same value for the runtime SDK, the source-map upload and `bugsee-cli`; it is not a server secret (browser bundles ship it), but never hard-code it. Use these names everywhere in this skill:
+  - **`BUGSEE_APP_TOKEN`** — the canonical variable for server runtimes, build/CI steps (Vite/webpack plugins, `withBugsee`, `bugsee-cli`; all of them read exactly this name) and the Cloudflare Worker secret/binding.
+  - **A browser-exposed copy with the same value**, because bundlers only expose prefixed variables to client code: `VITE_BUGSEE_APP_TOKEN` (Vite, `import.meta.env`), `NEXT_PUBLIC_BUGSEE_APP_TOKEN` (Next.js), `PUBLIC_BUGSEE_APP_TOKEN` (SvelteKit, `$env/static/public`). Set both names from the same CI/dashboard value. Code running in a browser, an Electron renderer or a worker has no `process.env`; the token must be injected at build time.
+  - **Build-time check:** an empty `BUGSEE_APP_TOKEN` makes the source-map plugins silently do nothing, even with `failOnError: true`. Release jobs must assert it is set (see Source Maps and Verification).
 - Server code needs **Node.js 18+**. Bun: tested on 1.3.
 - `launch()` as early as possible, at the top of the entry module. It returns a **Promise** of the client in the browser and the client **directly** on server runtimes (Node, Bun, edge, workers). A missing/empty token does not crash the app: it reports one error through `onError` (or `console.warn`) and returns a disabled client.
 
@@ -93,16 +96,16 @@ npm install @bugsee/bugsee@0.1.0-beta.9
 ```
 
 ```ts
-// entry module, before anything else runs
+// entry module, before anything else runs (Vite shown: import.meta.env; other bundlers: inject the token with `define`/DefinePlugin)
 import { launch } from '@bugsee/bugsee';
 
-const bugsee = await launch(import.meta.env.VITE_BUGSEE_TOKEN, {
+const bugseePromise = launch(import.meta.env.VITE_BUGSEE_APP_TOKEN, {
   appVersion: '2.4.1',
   appBuild: '381',
 });
 ```
 
-Replay (DOM recording) and performance monitoring (web vitals, navigation transactions) are **on by default** with the umbrella; see Configuration to turn them off. Do not `await` `launch` at top level if your bundler target does not allow it — a bare `launch(token)` call is fine.
+`launch()` returns a Promise of the client in the browser; do not use top-level `await` (it fails on older bundler targets). If you need the client, use `const bugsee = await bugseePromise;` inside an async function. A bare `launch(...)` call without keeping the promise is fine. Replay (DOM recording) and performance monitoring (web vitals, navigation transactions) are **on by default** with the umbrella; see Configuration to turn them off.
 
 ### React
 
@@ -112,11 +115,17 @@ npm install @bugsee/react@0.1.0-beta.9      # peer: react >= 18
 
 ```tsx
 // main.tsx
+import { createRoot } from 'react-dom/client';
 import { launch, BugseeErrorBoundary } from '@bugsee/react';
+import App from './App';
 
-launch(import.meta.env.VITE_BUGSEE_TOKEN);
+launch(import.meta.env.VITE_BUGSEE_APP_TOKEN);
 
-// <BugseeErrorBoundary fallback={<Crashed />}><App /></BugseeErrorBoundary>
+createRoot(document.getElementById('root')!).render(
+  <BugseeErrorBoundary fallback={<p>Something went wrong.</p>}>
+    <App />
+  </BugseeErrorBoundary>,
+);
 ```
 
 Optional: `createBugseeErrorHandlers()` as the second argument of React 19 `createRoot`/`hydrateRoot`; `instrumentReactRouter(router)` for route-pattern naming; `@bugsee/babel-plugin-component-annotate` (dev dependency) so clicks/errors are attributed to component names after minification. Preact works through `preact/compat` aliases and reports no React component stack.
@@ -140,7 +149,8 @@ npm install @bugsee/nextjs@0.1.0-beta.9
 // instrumentation.ts  (server: Node.js and Edge runtimes)
 import { register as bugsee } from '@bugsee/nextjs';
 export function register() {
-  return bugsee(process.env.BUGSEE_TOKEN!);
+  const token = process.env.BUGSEE_APP_TOKEN;
+  return token ? bugsee(token) : undefined;
 }
 export { onRequestError } from '@bugsee/nextjs';
 ```
@@ -148,7 +158,8 @@ export { onRequestError } from '@bugsee/nextjs';
 ```ts
 // instrumentation-client.ts  (Next.js 15.3+)
 import { registerClient } from '@bugsee/nextjs/client';
-registerClient(process.env.NEXT_PUBLIC_BUGSEE_TOKEN!);
+const token = process.env.NEXT_PUBLIC_BUGSEE_APP_TOKEN;   // inlined by Next at build time
+if (token) registerClient(token);
 export { onRouterTransitionStart } from '@bugsee/nextjs/client';
 ```
 
@@ -156,10 +167,10 @@ Optional: wrap middleware with `withBugseeMiddleware` from `@bugsee/nextjs/middl
 
 ### Nuxt / Remix / SvelteKit / Astro
 
-- **Nuxt:** `modules: ['@bugsee/nuxt']` and `bugsee: { appToken: process.env.BUGSEE_TOKEN }` in `nuxt.config.ts` (the token goes to public runtime config).
-- **Astro:** `integrations: [bugsee({ appToken: process.env.BUGSEE_TOKEN, runtime: 'node' })]` (`'edge'` for Vercel/Cloudflare).
-- **Remix / React Router 7:** `registerServer(token)` from `@bugsee/remix/server` + `export { handleError } from '@bugsee/remix'` in `entry.server.tsx`; `registerClient(token)` + `<HydratedRouter onError={bugseeOnError} />` from `@bugsee/remix/client`. Remix v2: call `captureRemixErrorBoundaryError(useRouteError())` in the root `ErrorBoundary`.
-- **SvelteKit:** `registerServer` from `@bugsee/sveltekit/server` plus `handle`/`handleErrorWithBugsee` in `hooks.server.ts`; `registerClient`/`handleErrorWithBugsee` from `@bugsee/sveltekit/client` in `hooks.client.ts`. **Edge deployments** (Cloudflare/Vercel adapters): use `registerServerEdge` and `createEdgeHandle` from `@bugsee/sveltekit/edge` in place of `registerServer` and `handle`.
+- **Nuxt:** `modules: ['@bugsee/nuxt']` and `bugsee: { appToken: process.env.BUGSEE_APP_TOKEN }` in `nuxt.config.ts` (the token goes to public runtime config).
+- **Astro:** `integrations: [bugsee({ appToken: process.env.BUGSEE_APP_TOKEN, runtime: 'node' })]` (`'edge'` for Vercel/Cloudflare).
+- **Remix / React Router 7:** `registerServer(token)` from `@bugsee/remix/server` (`token` from `process.env.BUGSEE_APP_TOKEN`) + `export { handleError } from '@bugsee/remix'` in `entry.server.tsx`; `registerClient(token)` (`token` from `import.meta.env.VITE_BUGSEE_APP_TOKEN`) + `<HydratedRouter onError={bugseeOnError} />` from `@bugsee/remix/client`. Remix v2: call `captureRemixErrorBoundaryError(useRouteError())` in the root `ErrorBoundary`.
+- **SvelteKit:** `registerServer(process.env.BUGSEE_APP_TOKEN)` from `@bugsee/sveltekit/server` plus `handle`/`handleErrorWithBugsee` in `hooks.server.ts`; `registerClient(PUBLIC_BUGSEE_APP_TOKEN)` (imported from `$env/static/public`) and `handleErrorWithBugsee` from `@bugsee/sveltekit/client` in `hooks.client.ts`. **Edge deployments** (Cloudflare/Vercel adapters): use `registerServerEdge` and `createEdgeHandle` from `@bugsee/sveltekit/edge` in place of `registerServer` and `handle`.
 
 ### Node.js server (including Express)
 
@@ -221,12 +232,16 @@ registerBugseePreload(electron);
 ```
 
 ```ts
-// renderer entry
+// renderer entry — launchRenderer REQUIRES the token too (without it the renderer gets a disabled client and
+// never joins the session). The renderer has no process.env under contextIsolation/sandbox, so inject it at
+// build time (Vite shown; other bundlers: `define`)
 import { launchRenderer } from '@bugsee/electron/renderer';
-launchRenderer(token);   // returns a Promise of the client
+
+const token = import.meta.env.VITE_BUGSEE_APP_TOKEN;
+if (token) launchRenderer(token);   // returns a Promise of the client
 ```
 
-The main process owns the session and uploads; renderers stream capture to it over IPC, and native crashes arrive via Electron's `crashReporter`. Pass `screen` only after `app.whenReady()` (Electron's real `screen` throws before ready; without it there is no `displays` trace). Sandboxed renderers need `@bugsee/electron/preload` bundled into a single CommonJS preload file. Pixel video is opt-in (`video: { source }`); DOM replay is the default.
+The main process owns the session and uploads (it reads `process.env.BUGSEE_APP_TOKEN` at runtime, so a packaged app on a user's machine needs the token baked into the build or your own config, not the developer shell); renderers stream capture to it over IPC, and native crashes arrive via Electron's `crashReporter`. Pass `screen` only after `app.whenReady()` (Electron's real `screen` throws before ready; without it there is no `displays` trace). Sandboxed renderers need `@bugsee/electron/preload` bundled into a single CommonJS preload file. Pixel video is opt-in (`video: { source }`); DOM replay is the default.
 
 ### Cloudflare Workers / Vercel Edge
 
@@ -247,11 +262,32 @@ export default withBugsee((env) => env.BUGSEE_APP_TOKEN, {
 });
 ```
 
-Durable Objects: `instrumentDurableObject((env) => env.BUGSEE_APP_TOKEN, ClassBase)`. Vercel Edge (non-Next): install `@bugsee/vercel-edge`, `const bugsee = launch(token)`, `export default { fetch: withBugseeFetch(bugsee, handler) }`. Edge capture is **incident-driven**: data is buffered in memory and uploaded only on an incident (handled `logException`, thrown handler error, unhandled rejection); a clean request uploads nothing. In Next.js, `@bugsee/nextjs` already dispatches to the edge build.
+Durable Objects: `instrumentDurableObject((env) => env.BUGSEE_APP_TOKEN, ClassBase)`. `env.BUGSEE_APP_TOKEN` is a Worker secret/binding of that name. Edge capture is **incident-driven**: data is buffered in memory and uploaded only on an incident (handled `logException`, thrown handler error, unhandled rejection); a clean request uploads nothing. In Next.js, `@bugsee/nextjs` already dispatches to the edge build.
+
+Vercel Edge (non-Next): `npm install @bugsee/vercel-edge@0.1.0-beta.9`, then:
+
+```ts
+// api/edge.ts
+import { launch, withBugseeFetch } from '@bugsee/vercel-edge';
+
+const bugsee = launch(process.env.BUGSEE_APP_TOKEN ?? '');   // returns the client directly; an empty token yields a disabled client
+
+export default {
+  fetch: withBugseeFetch(bugsee, async (request: Request) => new Response('ok')),
+};
+```
 
 ### Web Workers / Service Workers
 
-`npm install @bugsee/webworker`, call `launch(token)` inside the worker script (a worker is a separate JS context; the page keeps using `@bugsee/bugsee`). For a Service Worker pass `{ platformType: 'service-worker' }` and wrap handlers with `withBugseeEvent(bugsee, handler)` so uploads ride `event.waitUntil`. No clicks, navigation, view hierarchy or replay in workers.
+`npm install @bugsee/webworker@0.1.0-beta.9`, call `launch` inside the worker script, with the token injected at build time (a worker has no `process.env`; it is a separate JS context, the page keeps using `@bugsee/bugsee`). It returns the client directly:
+
+```ts
+// worker.ts
+import { launch } from '@bugsee/webworker';
+const bugsee = launch(import.meta.env.VITE_BUGSEE_APP_TOKEN);
+```
+
+ For a Service Worker pass `{ platformType: 'service-worker' }` and wrap handlers with `withBugseeEvent(bugsee, handler)` so uploads ride `event.waitUntil`. No clicks, navigation, view hierarchy or replay in workers.
 
 ---
 
@@ -308,7 +344,7 @@ The environment carries the real OS/browser version from User-Agent Client Hints
 Two mechanisms, both for crash and handled-error reports only (a user-initiated bug report is never dropped), both run before anything is persisted or uploaded:
 
 ```ts
-const client = await launch(token, {
+const client = await launch(import.meta.env.VITE_BUGSEE_APP_TOKEN, {   // browser; servers: launch() returns the client directly
   // string = substring match; RegExp = search (anchor for exact match)
   ignoreErrors: ['ResizeObserver loop', /^Script error\.$/],
 });
@@ -344,15 +380,17 @@ Bugsee matches each frame to its map by a **debug ID** stamped into the bundle a
 | **Nuxt / SvelteKit / Astro / Remix** | The adapter READMEs document no source-map step. Where the framework builds with Vite, `@bugsee/vite-plugin` is the likely route (**unverified** for these frameworks; Next.js has its own `withBugsee`). Otherwise use the CLI step and check with the doctor. |
 | **Bun bundler, tsup, tsc/swc, anything else** | CLI after the build (below) |
 
-Plugin behaviour: **without a token the plugin does nothing** (local builds unaffected); it stamps debug IDs, uploads via the bundled `bugsee-cli`, and deletes the `.map` files from the output after a confirmed upload (`deleteMaps: true`). `failOnError` (exists on the plugins and `withBugsee`; default `false`) controls a failed upload: by default it only warns and the build succeeds, so the `.map` files stay in the output (they embed your source unless `stripSourcesContent`) and a deploy of that directory would serve them. **Set `failOnError: true` for release builds** so a failed upload stops the build before deploy. It does not cover a missing token: with no token the plugin does nothing at all, so make the release job fail early when `BUGSEE_APP_TOKEN` is empty (e.g. `test -n "$BUGSEE_APP_TOKEN"`). Other options: `appVersion`, `appBuild`, `stripSourcesContent` (keep original source off Bugsee's servers; frames still resolve to file/line/column), `dryRun`, `disabled`. Settings are read from the plugin option, then the environment, then the nearest `.env.bugsee-build-plugin` (only `BUGSEE_APP_TOKEN`/`BUGSEE_APP_VERSION`/`BUGSEE_APP_BUILD`).
+Plugin behaviour: **without a token the plugin does nothing** (local builds unaffected; the token must be in `BUGSEE_APP_TOKEN` in the build environment — the `VITE_`/`NEXT_PUBLIC_`/`PUBLIC_` copies are not read); it stamps debug IDs, uploads via the bundled `bugsee-cli`, and deletes the `.map` files from the output after a confirmed upload (`deleteMaps: true`). `failOnError` (exists on the plugins and `withBugsee`; default `false`) controls a failed upload: by default it only warns and the build succeeds, so the `.map` files stay in the output (they embed your source unless `stripSourcesContent`) and a deploy of that directory would serve them. **Set `failOnError: true` for release builds** so a failed upload stops the build before deploy. It does not cover a missing token: with no token the plugin does nothing at all, so make the release job fail early when `BUGSEE_APP_TOKEN` is empty (e.g. `test -n "$BUGSEE_APP_TOKEN"`). Other options: `appVersion`, `appBuild`, `stripSourcesContent` (keep original source off Bugsee's servers; frames still resolve to file/line/column), `dryRun`, `disabled`. Settings are read from the plugin option, then the environment, then the nearest `.env.bugsee-build-plugin` (only `BUGSEE_APP_TOKEN`/`BUGSEE_APP_VERSION`/`BUGSEE_APP_BUILD`).
 
 CLI recipe (see [`bugsee-cli`](../bugsee-cli/SKILL.md); pin the version, `@bugsee/cli` 0.9.0 is current as of 2026-11-30):
 
 ```bash
+# CI: export BUGSEE_APP_TOKEN, APP_VERSION and APP_BUILD first; fail early if the token is empty
+test -n "$BUGSEE_APP_TOKEN" || { echo 'BUGSEE_APP_TOKEN is not set' >&2; exit 1; }
 npm i -D @bugsee/cli@0.9.0
 bun build ./src/index.ts --outdir dist --sourcemap=external      # any build with EXTERNAL maps
 npx bugsee-cli sourcemaps inject ./dist                           # BEFORE deploy; stamps bundle + map
-BUGSEE_APP_TOKEN=... npx bugsee-cli debug-files upload ./dist --type sourcemaps \
+npx bugsee-cli debug-files upload ./dist --type sourcemaps \
     --version "$APP_VERSION" --build "$APP_BUILD" \
   && find ./dist -name '*.map' -delete                              # only after a successful upload
 ```
@@ -374,16 +412,22 @@ Full workflow and other symbol types: [`bugsee-upload-symbols`](../bugsee-upload
 
 ## Verification
 
-1. Run the app with a real token and trigger a test error:
+1. **Build-time token (release builds):** confirm `BUGSEE_APP_TOKEN` is non-empty in the build/CI environment (`test -n "$BUGSEE_APP_TOKEN"`) and that the plugin/CLI log shows an upload, not a silent no-op. `bugsee-sourcemaps-doctor` reports where the token came from (`env.token-source`) without printing it.
+2. Run the app with a real token and trigger a test error:
    ```ts
-   const bugsee = await launch(token);          // browser; on servers: const bugsee = launch(token)
-   bugsee.logException(new Error('Bugsee test error'));   // returns a Promise of the upload result
+   // `launch` is imported from the package you installed (e.g. '@bugsee/bugsee')
+   // browser: launch() returns a Promise
+   launch(import.meta.env.VITE_BUGSEE_APP_TOKEN).then((bugsee) =>
+     bugsee.logException(new Error('Bugsee test error')),   // returns a Promise of the upload result
+   );
+   // servers/workers/edge: launch() returns the client directly
+   // launch(process.env.BUGSEE_APP_TOKEN ?? '').logException(new Error('Bugsee test error'));
    ```
-   In a browser you can also `await bugsee.showReportDialog()`.
-2. Check the Bugsee dashboard for a new issue of the `javascript` app (or use the MCP: `list_issues` for the app).
-3. For a production build, throw from minified code and confirm the frames resolve to your source (`symbolication_status: ready`).
-4. Edge/Workers: remember a clean request uploads nothing; trigger an error path.
-5. Pass `onError: (e) => console.error(e)` while integrating — SDK failures (invalid option values, storage errors, upload errors) are otherwise silent.
+   In a browser you can also `await bugsee.showReportDialog()` on the resolved client.
+3. Check the Bugsee dashboard for a new issue of the `javascript` app (or use the MCP: `list_issues` for the app).
+4. **Production build:** throw from minified code, then confirm via the MCP that the new issue has `symbolication_status: ready` and its frames show your source files. A green build and an arriving report do not prove maps were uploaded.
+5. Edge/Workers: a clean request uploads nothing; trigger an error path.
+6. Pass `onError: (e) => console.error(e)` while integrating — SDK failures (invalid option values, storage errors, upload errors) are otherwise silent.
 
 ---
 
@@ -412,12 +456,12 @@ Full workflow and other symbol types: [`bugsee-upload-symbols`](../bugsee-upload
 Follow [`bugsee-fix-issues`](../bugsee-fix-issues/SKILL.md) for the general flow. JavaScript specifics:
 
 1. `list_applications` → the app has `type: "javascript"`. Then `list_issues` / `get_issue` (use `issue_id` when the key is empty, i.e. `missing_sym`).
-2. `get_issue` first: summary, environment (`platform.type` is `web`/`node`/`electron-main`…; browser reports carry real OS/browser versions), exception, frames, description (the `Script error.` attribution and failed-import details live here), `include_logs` with `entries: "errors"`. If frames are minified, go to Source Maps above before reasoning about code.
+2. `get_issue` first: summary, environment (`platform.type` is `web`/`node`/`electron-main`…; Chromium browser reports carry real OS/browser versions), exception, frames, description (the `Script error.` attribution and failed-import details live here), `include_logs` with `entries: "errors"`. If frames are minified, go to Source Maps above before reasoning about code.
 3. Pull what you need with `get_issue_resource` and a `resource_type`:
-   - `crash` — the structured crash document (frames, debug IDs)
+   - `crash` — the structured crash document (exception and frames)
    - `network` — captured requests (check for failed/4xx/5xx right before the error; also how a "Script error." host is identified)
    - `replay` — rrweb session replay (browser/Electron); text and inputs are masked by default, so absence of content is expected
-   - `traces.system` / `events.system` — absent for web/service workers and edge reports; otherwise memory, event-loop lag, `url`, `route`, `view`, connectivity, power; lifecycle events such as `page_hidden`, `private_mode_detected`, Electron `child_process_gone`
+   - `traces.system` / `events.system` — absent for web/service workers and edge reports; otherwise memory, event-loop lag, `url`, `route`, `view`, connectivity, power; system events such as `private_mode_detected` (browser) and `child_process_gone` (Electron main)
    - `viewtree` — DOM view hierarchy at report time
    - `breadcrumbs`, `input` (SDK-captured pointer/key stream), `log`, `profile` (Node CPU profile when `profiling` is on), `performance`
    - `events.user` / `traces.user` — **application-supplied only**; they are empty unless the app calls `client.event()` / `client.trace()`
