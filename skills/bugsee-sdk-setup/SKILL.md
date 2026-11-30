@@ -50,6 +50,7 @@ Each SDK skill contains its own detection logic, prerequisites, and step-by-step
 | Xamarin | [`bugsee-xamarin-sdk`](../bugsee-xamarin-sdk/SKILL.md) | `skills/bugsee-xamarin-sdk/SKILL.md` |
 | Cordova | [`bugsee-cordova-sdk`](../bugsee-cordova-sdk/SKILL.md) | `skills/bugsee-cordova-sdk/SKILL.md` |
 | Kotlin Multiplatform (KMP) | [`bugsee-kmp-sdk`](../bugsee-kmp-sdk/SKILL.md) | `skills/bugsee-kmp-sdk/SKILL.md` |
+| JavaScript / TypeScript — browser, Node.js, Bun, Electron, edge (public beta) | [`bugsee-javascript-sdk`](../bugsee-javascript-sdk/SKILL.md) | `skills/bugsee-javascript-sdk/SKILL.md` |
 
 Standalone paths are relative to `https://raw.githubusercontent.com/bugsee/bugsee-for-ai/main/`. Do not use `https://docs.bugsee.com/ai/agent-skills/` until those copies are synced.
 
@@ -66,6 +67,7 @@ When more than one SDK could match, prefer the more specific one:
 - **Kotlin Multiplatform** (`*.gradle.kts` with `kotlin("multiplatform")`, `bugsee-kotlin-multiplatform`) → `bugsee-kmp-sdk`
 - **Android only** (`build.gradle`/`build.gradle.kts` with the Android plugin, no cross-platform framework) → `bugsee-android-sdk` (7.x, the current SDK). Use `bugsee-android-sdk-6x` **only** when the app is pinned to the 6.x line or the user explicitly asks for the 6.x / legacy SDK.
 - **iOS only** (`Podfile`, `*.xcodeproj`/`*.xcworkspace`, no cross-platform framework) → `bugsee-ios-sdk` (7.x, the current SDK). Use `bugsee-ios-sdk-6x` **only** when the app is pinned to the 6.x line (iOS 12–14 support, CocoaPods or Carthage) or the user explicitly asks for the 6.x / legacy SDK.
+- **JavaScript runtimes** (`package.json` with no `react-native`/Cordova markers: `@bugsee/*`, `electron`, `next`, `express`, `vite`, a plain web or Node/Bun project) → `bugsee-javascript-sdk` (public beta). Check `react-native` and Cordova first; those win. Deno is not supported.
 - **No match** → point the user to the [Bugsee Docs](https://docs.bugsee.com/).
 
 ## Quick Lookup
@@ -85,6 +87,7 @@ Match the project to a skill by keywords.
 | xamarin, xamarin.forms, xamarin.ios, xamarin.android | `bugsee-xamarin-sdk` |
 | cordova, phonegap, ionic, config.xml | `bugsee-cordova-sdk` |
 | kmp, kotlin multiplatform, compose multiplatform, shared module | `bugsee-kmp-sdk` |
+| javascript, typescript, web, browser, node, nodejs, bun, electron, next.js, nuxt, remix, sveltekit, astro, react, vue, angular, svelte, express, fastify, nestjs, cloudflare workers, vercel edge, source maps, @bugsee/bugsee | `bugsee-javascript-sdk` |
 
 ---
 

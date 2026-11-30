@@ -48,6 +48,7 @@ Every skill uses YAML frontmatter with `allowed-tools` — required by Cursor an
 | Xamarin | `bugsee-xamarin-sdk` |
 | Cordova | `bugsee-cordova-sdk` |
 | Kotlin Multiplatform | `bugsee-kmp-sdk` |
+| JavaScript / TypeScript (public beta) | `bugsee-javascript-sdk` |
 
 ### Workflows (router: `bugsee-workflow`)
 

@@ -113,6 +113,8 @@ bugsee-cli debug-files upload ./app/build/intermediates/merged_native_libs --typ
 
 Two steps: stamp a debug ID into the bundles, then upload the maps.
 
+For the Bugsee JavaScript SDK (browser, Node, Bun, Next.js, Angular), per-bundler plugin recipes and the source-map troubleshooting table live in [`bugsee-javascript-sdk`](../bugsee-javascript-sdk/SKILL.md).
+
 ```bash
 # 1. Inject debug IDs into bundles and their .map files (idempotent)
 bugsee-cli sourcemaps inject ./dist
