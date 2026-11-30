@@ -88,7 +88,7 @@ Match the project to a skill by keywords. When several rows match (many mobile/h
 | xamarin, xamarin.forms, xamarin.ios, xamarin.android | `bugsee-xamarin-sdk` |
 | cordova, phonegap, ionic (Cordova only; Ionic-on-Capacitor has no skill here), config.xml | `bugsee-cordova-sdk` |
 | kmp, kotlin multiplatform, compose multiplatform, shared module | `bugsee-kmp-sdk` |
-| javascript, typescript, browser, node, nodejs, bun, electron, next.js, nuxt, remix, sveltekit, astro, reactjs (web), vue, angular, svelte, express, fastify, nestjs, cloudflare workers, vercel edge, @bugsee/bugsee | `bugsee-javascript-sdk` |
+| javascript, typescript, browser, node, nodejs, bun, electron, next.js, nuxt, remix, sveltekit, astro, reactjs (web), vue, angular, svelte, solid, preact, vite, webpack, express, fastify, nestjs, hono, koa, hapi, elysia, web worker, service worker, cloudflare workers, vercel edge, @bugsee/bugsee | `bugsee-javascript-sdk` |
 
 ---
 
