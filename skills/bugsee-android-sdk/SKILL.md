@@ -297,7 +297,7 @@ public class MyApplication extends Application {
 }
 ```
 
-A `Map` passed to `launch(...)` is a **full override**, not a merge with manifest metadata: any key left out of the map falls back to its registered default, not to the manifest value. The 6.x `LaunchOptions` builder is removed.
+A `Map` passed to `launch(...)` is a **full override**, not a merge with manifest metadata: any key left out of the map falls back to its registered default, not to the manifest value. If the token is in the manifest and auto-init is on, the SDK has already launched from the manifest and this call is ignored (a warning is logged). The 6.x `LaunchOptions` builder is removed.
 
 ---
 
