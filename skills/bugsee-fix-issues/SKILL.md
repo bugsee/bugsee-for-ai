@@ -94,6 +94,7 @@ Read the timing, environment, exception details, stack frames, breadcrumbs, netw
 - **Triage overnight crashes** — `list_issues` with `type:"crash"`, `status:"open"`, `sort:"events_desc"`; summarize the top few, then deep-dive the worst.
 - **Unsymbolicated crash** — `list_issues` showing `symbolication_status:"missing_sym"` (often an empty `key`); fetch with `issue_id`; inventory uploads with `list_symbols`; diagnose the UUID via `get_symbol_by_uuid`; upload via [`bugsee-upload-symbols`](../bugsee-upload-symbols/SKILL.md).
 - **Regression hunting** — compare `list_issues` filtered by `version` across two releases to find what a release introduced.
+- **JavaScript issue** — `list_applications` shows the app with `type: "javascript"`: for minified frames, a bare `Script error.`, missing stacks or which resources exist, follow the triage section of [`bugsee-javascript-sdk`](../bugsee-javascript-sdk/SKILL.md) (`events.user`/`traces.user` hold only app-supplied data).
 - **Bug report → code change** — start from a `type:"bug"` issue (or `reporter_email`), read its description and attached session, then implement.
 
 ## The `/bugsee_fix` Prompt

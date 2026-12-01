@@ -4,7 +4,7 @@ The official Bugsee plugin for AI coding assistants. It teaches Claude Code, Cur
 
 ## What You Can Do
 
-- **Add Bugsee to an app** — detect the platform and run a complete, verified SDK setup (install → initialize → configure) for iOS, Android, Flutter, React Native, Unity, .NET/MAUI, Xamarin, Cordova, or Kotlin Multiplatform.
+- **Add Bugsee to an app** — detect the platform and run a complete, verified SDK setup (install → initialize → configure) for iOS, Android, Flutter, React Native, Unity, .NET/MAUI, Xamarin, Cordova, Kotlin Multiplatform, or JavaScript (browser, Node.js, Bun, Electron, edge; public beta).
 - **Fix issues from Bugsee** — pull a crash, error, or bug report's full context (stack trace, breadcrumbs, network, logs) into your editor and root-cause it against your code.
 - **Track build health** — check build size, what a release added or removed, size/dependency/timing regressions, and dependency vulnerabilities.
 - **Keep traces readable** — upload dSYMs, JavaScript source maps, Android mapping files, and other symbols so production stack traces resolve to your source.
@@ -51,7 +51,7 @@ Clone the repository and load it as a local plugin/marketplace in your assistant
 
 ### SDK Setup
 
-`bugsee-sdk-setup` detects your platform and loads the right wizard: `bugsee-ios-sdk` (7.x, the current iOS SDK; `bugsee-ios-sdk-6x` for the legacy 6.x line), `bugsee-android-sdk` (7.x, the current Android SDK; `bugsee-android-sdk-6x` for the legacy 6.x line), `bugsee-flutter-sdk`, `bugsee-react-native-sdk`, `bugsee-unity-sdk`, `bugsee-dotnet-sdk`, `bugsee-xamarin-sdk`, `bugsee-cordova-sdk`, `bugsee-kmp-sdk`.
+`bugsee-sdk-setup` detects your platform and loads the right wizard: `bugsee-ios-sdk` (7.x, the current iOS SDK; `bugsee-ios-sdk-6x` for the legacy 6.x line), `bugsee-android-sdk` (7.x, the current Android SDK; `bugsee-android-sdk-6x` for the legacy 6.x line), `bugsee-flutter-sdk`, `bugsee-react-native-sdk`, `bugsee-unity-sdk`, `bugsee-dotnet-sdk`, `bugsee-xamarin-sdk`, `bugsee-cordova-sdk`, `bugsee-kmp-sdk`, `bugsee-javascript-sdk` (public beta: browser, Node.js, Bun, Electron, Cloudflare/Vercel edge, and the React/Next.js/Express and other framework adapters).
 
 ### Workflows
 

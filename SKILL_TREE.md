@@ -20,7 +20,7 @@ this plugin and must not be used for version pins or the iOS SPM URL.
 
 | Router | What it does |
 |---|---|
-| [`bugsee-sdk-setup`](skills/bugsee-sdk-setup/SKILL.md) | Set up Bugsee in any mobile or cross-platform project. |
+| [`bugsee-sdk-setup`](skills/bugsee-sdk-setup/SKILL.md) | Set up Bugsee in any mobile, cross-platform, web, Node.js, Electron or other JavaScript project. |
 | [`bugsee-workflow`](skills/bugsee-workflow/SKILL.md) | Debug Bugsee issues, inspect builds, and keep stack traces readable. |
 
 ## SDK Setup
@@ -37,6 +37,7 @@ the platform and loads the right skill.
 | [`bugsee-flutter-sdk`](skills/bugsee-flutter-sdk/SKILL.md) | Full Bugsee SDK setup for Flutter. |
 | [`bugsee-ios-sdk`](skills/bugsee-ios-sdk/SKILL.md) | Full Bugsee SDK setup for iOS, tvOS and visionOS (7.x — the current SDK). |
 | [`bugsee-ios-sdk-6x`](skills/bugsee-ios-sdk-6x/SKILL.md) | Bugsee SDK setup for legacy iOS 6.x apps. |
+| [`bugsee-javascript-sdk`](skills/bugsee-javascript-sdk/SKILL.md) | Full Bugsee SDK setup for JavaScript runtimes (public beta). |
 | [`bugsee-kmp-sdk`](skills/bugsee-kmp-sdk/SKILL.md) | Full Bugsee SDK setup for Kotlin Multiplatform. |
 | [`bugsee-react-native-sdk`](skills/bugsee-react-native-sdk/SKILL.md) | Full Bugsee SDK setup for React Native. |
 | [`bugsee-unity-sdk`](skills/bugsee-unity-sdk/SKILL.md) | Full Bugsee SDK setup for Unity. |
