@@ -539,6 +539,34 @@ Follow [`bugsee-fix-issues`](../bugsee-fix-issues/SKILL.md) for the general flow
 
 ---
 
+## Known issues (tracked in bugsee/bugsee-javascript)
+
+The warnings above that describe SDK defects are filed upstream (all verified still present on SDK `main` by source reading, not re-run on a main build; re-check before relying on them once a newer beta ships):
+
+| Warning in this skill | Issue |
+|---|---|
+| Nuxt / SvelteKit / Astro 7 crash on Cloudflare (module-scope launch) | [#249](https://github.com/bugsee/bugsee-javascript/issues/249) |
+| Next.js Turbopack needs an OpenTelemetry package | [#250](https://github.com/bugsee/bugsee-javascript/issues/250) |
+| Hono on Workers reports nothing without an `onError` rethrow | [#251](https://github.com/bugsee/bugsee-javascript/issues/251) |
+| Remix classic compiler: `import.meta.env` breaks hydration (README) | [#252](https://github.com/bugsee/bugsee-javascript/issues/252) |
+| First-tick errors lost; `instrumentReactRouter`/`instrumentVueRouter` placement; Nuxt first load | [#253](https://github.com/bugsee/bugsee-javascript/issues/253) |
+| Next `error.tsx` / `global-error.tsx` / `_error` errors not reported | [#254](https://github.com/bugsee/bugsee-javascript/issues/254) |
+| Preact fails to build (`Profiler`) | [#255](https://github.com/bugsee/bugsee-javascript/issues/255) |
+| Electron native crashes not delivered (45) | [#256](https://github.com/bugsee/bugsee-javascript/issues/256) (see also #110) |
+| SvelteKit 3 + adapter-cloudflare 9: no `waitUntil`, nothing uploads | [#257](https://github.com/bugsee/bugsee-javascript/issues/257) |
+| Next 16 edge `middleware.ts` bundle upload (use `proxy.ts`) | [#258](https://github.com/bugsee/bugsee-javascript/issues/258) |
+| Next 16 `cacheComponents` + OpenTelemetry log noise | [#259](https://github.com/bugsee/bugsee-javascript/issues/259) |
+| Nuxt Nitro server maps partly stamped | [#260](https://github.com/bugsee/bugsee-javascript/issues/260) (see also #181) |
+| Strict-TS casts (hapi, Elysia, SvelteKit `sequence`, Vue router, React root options, Cloudflare `env`) | [#261](https://github.com/bugsee/bugsee-javascript/issues/261) |
+| Electron renderer `logException` before the handshake; unbundled preload | [#262](https://github.com/bugsee/bugsee-javascript/issues/262) (see also #110) |
+| `skipLibCheck: false` collision (`@types/css-font-loading-module`) | [#263](https://github.com/bugsee/bugsee-javascript/issues/263) |
+| Bun bundler debug-ID spelling | [#264](https://github.com/bugsee/bugsee-javascript/issues/264) |
+| Web Worker uncaught error reported twice | [#265](https://github.com/bugsee/bugsee-javascript/issues/265) |
+| Durable Object + `withBugsee` double launch / two issues | [#266](https://github.com/bugsee/bugsee-javascript/issues/266) |
+| `ng add` placeholder token | [#267](https://github.com/bugsee/bugsee-javascript/issues/267) |
+| SvelteKit 3 README env example | [#268](https://github.com/bugsee/bugsee-javascript/issues/268) |
+| Solid 2 recipe | tracked in [#213](https://github.com/bugsee/bugsee-javascript/issues/213) |
+
 ## Documentation Links
 
 - Official JavaScript SDK docs (Beta): [overview](https://docs.bugsee.com/sdk/javascript/overview/) · [installation](https://docs.bugsee.com/sdk/javascript/installation/) · [quick start](https://docs.bugsee.com/sdk/javascript/quick-start/) · [configuration](https://docs.bugsee.com/sdk/javascript/configuration/) · [report handler](https://docs.bugsee.com/sdk/javascript/report-handler/) · [source maps](https://docs.bugsee.com/sdk/javascript/symbolication/overview/) · [packages](https://docs.bugsee.com/sdk/javascript/packages/) · [FAQ](https://docs.bugsee.com/sdk/javascript/faq/) · [release notes](https://docs.bugsee.com/sdk/javascript/release-notes/)
