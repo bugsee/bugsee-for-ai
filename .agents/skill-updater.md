@@ -24,6 +24,7 @@ Autonomous agent run weekly by `.github/workflows/skill-drift-detector.yml`. For
 
 ## Rules
 
+- **Pinned-release skills:** if the skill pins a published release and marks features that exist only on the SDK's default branch (for example `[next beta]`), compare against the release tag the skill pins, never treat unreleased default-branch features as drift, and never remove version-gating markers or "not in <version>" guidance until a newer release (check `gh api repos/$SDK_REPO/tags`) contains the feature; otherwise report `no_drift`.
 - Edit **only** files under `skills/$SKILL/`. Never touch other skills, workflows, or configs.
 - Never invent API names — cite the source/docs location for every change.
 - **Bugsee-only:** never introduce a reference to any other monitoring vendor, their docs sites, or their MCP endpoints. Use `docs.bugsee.com` and `github.com/bugsee`.
