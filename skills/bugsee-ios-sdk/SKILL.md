@@ -14,7 +14,7 @@ allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
 
 Opinionated wizard that scans an iOS project and either wires up Bugsee 7.x from scratch or migrates an existing 6.x integration — core SDK via Swift Package Manager, the separate Feedback package, breadcrumbs, blackout, and the new option-key family.
 
-> **7.x is the current iOS SDK** (GA since 7.0.0). Latest release: `7.0.1` on `https://github.com/bugsee/spm` and `https://github.com/bugsee/feedback-spm` (tagged 2026-11-03; re-verified 2026-11-04 against the SPM tags). The [iOS release notes](https://docs.bugsee.com/sdk/ios/release-notes/) still document through 7.0.0 — 7.0.1 pin, changelog gap, and "do not invent APIs" are under **SDK 7.0.1 — agent notes**. Keep `from: "7.0.0"` (Xcode: **Up to Next Major Version**). If you are maintaining an app that stays on the 6.x line, use the legacy [6.x skill](../bugsee-ios-sdk-6x/SKILL.md) instead; when upgrading from 6.x, follow the [migration guide](https://docs.bugsee.com/sdk/ios/migration/).
+> **7.x is the current iOS SDK** (GA since 7.0.0). Latest release: `7.1.0` on `https://github.com/bugsee/spm` and `https://github.com/bugsee/feedback-spm` (tagged 2026-11-16; re-verified 2026-12-02 against the SPM tags). The [iOS release notes](https://docs.bugsee.com/sdk/ios/release-notes/) document through 7.1.0 — shake-to-report is off by default; pin, default change, and "do not invent APIs" are under **SDK 7.1.0 — agent notes**. Keep `from: "7.0.0"` (Xcode: **Up to Next Major Version**). If you are maintaining an app that stays on the 6.x line, use the legacy [6.x skill](../bugsee-ios-sdk-6x/SKILL.md) instead; when upgrading from 6.x, follow the [migration guide](https://docs.bugsee.com/sdk/ios/migration/).
 
 ## Invoke This Skill When
 
@@ -23,6 +23,7 @@ Opinionated wizard that scans an iOS project and either wires up Bugsee 7.x from
 - User mentions **breadcrumbs** (`Bugsee.addBreadcrumb`, `setBreadcrumbFilter`, `getExchangeFactory`).
 - User mentions **blackout** (`startBlackout`, `endBlackout`, `isBlackout`).
 - User mentions **notification relay** (`Bugsee.notify`).
+- User mentions **shake-to-report** (`shakeToReport` / `BugseeOptionReportingTriggerByShake`) being off by default in 7.1.0.
 - User mentions the **report handler** (`Bugsee.setReportHandler`, `BugseeReportHandler`), the **Crash Report Extension** (`BugseeCrashExtension`), or the separate **`BugseeFeedback`** package.
 - User mentions the `BugseeOption*` key family, `setUserIdentifier`, `showReportDialog`, `addSecureView`, or `addSecureRectangle`.
 - User needs **tvOS** or **visionOS** support (7.x only).
@@ -150,9 +151,11 @@ Work in this order — it is not arbitrary:
    `BugseeOptionDetectAndReportEarlyCrash`) and adaptive video
    (`BugseeOptionCaptureVideoAdaptive`), uses the `MachAndBSD` crash handler
    (`BugseeOptionCaptureCrashHandlerType`) and raises `BugseeOptionConfigMaxDataSize` from 50
-   to 150 MB. Shake-to-report (`BugseeOptionReportingTriggerByShake`) stays off, as in 6.x,
-   so with the defaults no gesture opens the report dialog. Ask the user which 6.x behaviors to
-   keep and whether their users need a report gesture, and pin those
+   to 150 MB. Shake-to-report (`BugseeOptionReportingTriggerByShake`) is off in 7.1.0, as in
+   6.x — it was on in 7.0.x; 7.1.0 turned it back off ([release notes 7.1.0](https://docs.bugsee.com/sdk/ios/release-notes/)).
+   With the 7.1.0 defaults no gesture opens the report dialog. A 6.x app that never set shake
+   keeps that off default; a 7.0.x app that relied on shake must set it to `YES`. Ask the user
+   which 6.x behaviors to keep and whether their users need a report gesture, and pin those
    ([§3](https://docs.bugsee.com/sdk/ios/migration/#3-defaults-that-changed)).
 2. **Build.** The removed keys and APIs surface as compiler errors, so let the build drive
    the rest. Two things do not: the `BugseeDelegate` methods' new Swift names (a Swift
@@ -306,7 +309,7 @@ Options are passed as a `BugseeOptions` object, as a dictionary keyed by the `Bu
 
 ```swift
 let options = BugseeOptions.default()
-options.shakeToReport = true
+options.shakeToReport = true   // off by default since 7.1.0; set YES/true to keep shake-to-report
 options.maxRecordingTime = 60
 
 // Options with no BugseeOptions property are set by key:
@@ -322,7 +325,7 @@ Bugsee.launch(token: "<your_app_token>", options: options)
 
 ```objectivec
 BugseeOptions *options = [BugseeOptions defaultOptions];
-options.shakeToReport = YES;
+options.shakeToReport = YES;   // off by default since 7.1.0; set YES to keep shake-to-report
 options.maxRecordingTime = 60;
 
 [options updateLaunchOptions:@{
@@ -344,11 +347,13 @@ Commonly used option keys:
 | `BugseeOptionCaptureNetwork` | `YES` | Network traffic capture. |
 | `BugseeOptionCaptureBreadcrumbs` | `NO` | Automatic breadcrumb collection (new in 7.x). |
 | `BugseeOptionDetectAndReportCrash` | `YES` | Crash capture. |
-| `BugseeOptionReportingTriggerByShake` | `NO` | Shake-to-report gesture. |
+| `BugseeOptionReportingTriggerByShake` | `NO` | Shake-to-report gesture. **Off since 7.1.0** (was `YES` in 7.0.x, `NO` in 6.x). Enable explicitly if wanted. |
 | `BugseeOptionReportingTriggerByScreenshot` | `NO` | Screenshot-to-report trigger. Was `YES` in 6.x. |
 | `BugseeOptionConfigDuration` | `60` | Max recording duration, seconds. |
 | `BugseeOptionConfigWifiOnlyUpload` | `NO` | Restrict uploads to Wi-Fi. |
 | `BugseeOptionPerformanceMonitoring` | `YES` | APM master switch. |
+
+> **Shake-to-report is off by default on iOS 7.1.0.** `BugseeOptionReportingTriggerByShake` (`shakeToReport`) defaults to `NO`. It was `YES` in 7.0.x (6.x→7.0 aligned it with Android) and 7.1.0 turned it back off, matching 6.x. iOS has no notification-bar trigger (that is Android-only); screenshot-to-report is also off. Enable a trigger explicitly if the app relies on it. See [configuration](https://docs.bugsee.com/sdk/ios/configuration/) and [release notes 7.1.0](https://docs.bugsee.com/sdk/ios/release-notes/).
 
 Full list: [configuration](https://docs.bugsee.com/sdk/ios/configuration/) · [6.x → 7.x key map](https://docs.bugsee.com/sdk/ios/migration/#2-option-keys).
 
@@ -446,9 +451,12 @@ Full workflow, including manual upload of App Store Connect dSYMs: [`bugsee-uplo
 
 ---
 
-## SDK 7.0.1 — agent notes
+## SDK 7.1.0 — agent notes
 
-- **Patch pin.** SPM latest (`7.0.1` on `bugsee/spm` and `bugsee/feedback-spm`, tagged 2026-11-03; re-verified 2026-11-04). `Package.swift` on both packages only moved the binary URL / `exact:` pin from 7.0.0 to 7.0.1 — products, platforms, and the `BugseeCrashExtension` / `BugseeSwiftUI` layout are unchanged. The [iOS release notes](https://docs.bugsee.com/sdk/ios/release-notes/) still stop at 7.0.0. **No documented public API or `Options` change** relative to 7.0.0 — do not invent any. Pin **7.0.1** anyway. Keep `from: "7.0.0"` (Xcode: **Up to Next Major Version**); it resolves 7.0.1. Feedback still needs **Exact Version** at the same tag as core.
+- **Pin.** SPM latest (`7.1.0` on `bugsee/spm` and `bugsee/feedback-spm`, tagged 2026-11-16; re-verified 2026-12-02). Products, platforms, and the `BugseeCrashExtension` / `BugseeSwiftUI` layout are unchanged (`Package.swift` only moved the binary URL / checksum to 7.1.0). Keep `from: "7.0.0"` (Xcode: **Up to Next Major Version**); it resolves 7.1.0. Feedback still needs **Exact Version** at the same tag as core.
+- **Shake-to-report is off by default.** As of 7.1.0, `BugseeOptionReportingTriggerByShake` (`shakeToReport`) defaults to `NO`. It was `YES` in 7.0.x (the 7.0 migration realigned it with Android); 7.1.0 turned it back off ([release notes 7.1.0](https://docs.bugsee.com/sdk/ios/release-notes/): "Shake-to-report is now off by default"). A 6.x app that never set the option keeps the off default on 7.1.0. A 7.0.x app that relied on shake must set it to `YES` / `true`. iOS has no notification-bar trigger. Screenshot-to-report stays off. 7.1.0 also fixes the shake and screenshot triggers so they follow the launch options. See [configuration](https://docs.bugsee.com/sdk/ios/configuration/).
+- **Span URL redaction.** URLs recorded in performance spans are redacted regardless of `sanitizeNetworkData`. Do not invent extra APIs for this.
+- **Compatibility.** **No new public API.** `BugseeFeedback` has no API or behavior changes. Other 7.1.0 work is fixes (shake/screenshot triggers follow launch options; `wifiOnlyUpload` keeps uploads off cellular; crash after `stop` is not reported at the next launch; a launch without options arms crash reporting at once). Cite the [release notes](https://docs.bugsee.com/sdk/ios/release-notes/); do not invent APIs.
 
 ---
 

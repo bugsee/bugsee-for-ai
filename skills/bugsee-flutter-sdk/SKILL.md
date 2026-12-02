@@ -58,10 +58,10 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  bugsee_flutter: ^9.0.4
+  bugsee_flutter: ^9.0.5
 ```
 
-Current pub.dev latest (re-verified 2026-08-25): **9.0.4**. The installation page shows `^9.0.0`; pin the exact latest from the registry.
+Current pub.dev latest stable (re-verified 2026-12-02): **9.0.5**. A `10.0.0-beta.1` prerelease exists; do not select it unless the user asks for the 10.x beta. The installation page shows `^9.0.0`; pin the exact latest stable from the registry.
 
 Then run:
 
