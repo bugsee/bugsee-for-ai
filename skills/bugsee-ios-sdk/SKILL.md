@@ -397,6 +397,7 @@ final class ReportHandler: NSObject, BugseeReportHandler {
         if !report.labels.contains("ios") {          // work that needs no main thread: before returning
             report.labels = report.labels + ["ios"]
         }
+        // Live reports only: a recovered crash report does not wait for this hop.
         DispatchQueue.main.async {                   // main-thread state: hop asynchronously, never main.sync
             report.setAttribute("screen", value: AppState.shared.currentScreen)   // AppState: your own
             completion()                             // exactly once, from any thread
