@@ -15,7 +15,7 @@ Symbol upload and build-time metadata run through [`bugsee-cli`](https://docs.bu
 
 ```
 skills/                 # SDK setup, workflow, and internal skills (one SKILL.md per dir)
-scripts/                # build-skill-tree.sh — regenerate + validate SKILL_TREE.md
+scripts/                # build-skill-tree.md — script (as Markdown) that regenerates + validates SKILL_TREE.md
 assets/                 # logo.svg
 .claude-plugin/         # Claude Code plugin metadata
 .cursor-plugin/         # Cursor plugin metadata
@@ -86,7 +86,7 @@ Two mutating tools total: `create_application` and `trigger_build_vuln_scan`. Al
 1. Create `skills/<skill-name>/SKILL.md` with standard frontmatter (`name`, `description`, `license`, `disable-model-invocation: true`, `allowed-tools`, and a `metadata:` block holding `category` and `parent`; routers use `role: router` there). `allowed-tools` must stay `Read, Grep, Glob, LS`: the plugin directory rejects anything broader from non-Verified organizations.
 2. Add the breadcrumb as the first body line: `> [All Skills](../../SKILL_TREE.md) > [<Category>](../<router>/SKILL.md) > <Label>`.
 3. Register the skill in its parent router's table (and in this file).
-4. Run `scripts/build-skill-tree.sh` to regenerate `SKILL_TREE.md` and validate.
+4. Run the builder in `scripts/build-skill-tree.md` (the command is at the top of that file) to regenerate `SKILL_TREE.md` and validate.
 5. CI validates automatically on every PR.
 
 The `bugsee-skill-creator` skill documents this end-to-end.

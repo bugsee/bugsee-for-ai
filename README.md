@@ -82,8 +82,8 @@ The plugin connects the Bugsee MCP server at `https://api.bugsee.com/mcp`. It ex
 Skills are single `SKILL.md` files under `skills/`. To add or update one, use the `bugsee-skill-creator` skill or follow `CONTRIBUTING.md`, then run:
 
 ```bash
-scripts/build-skill-tree.sh        # regenerate SKILL_TREE.md + validate
-scripts/build-skill-tree.sh --check
+awk '/^```bash$/{f=1;next} /^```$/{f=0} f' scripts/build-skill-tree.md | bash -s --          # regenerate SKILL_TREE.md + validate
+awk '/^```bash$/{f=1;next} /^```$/{f=0} f' scripts/build-skill-tree.md | bash -s -- --check
 ```
 
 CI validates the skill tree on every PR. A weekly drift-detection workflow is included; it requires one-time setup (API/SDK-read secrets and a verified repo mapping) before it produces useful results.

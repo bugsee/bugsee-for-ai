@@ -9,7 +9,7 @@ Agent that authors a brand-new SDK skill bundle for a platform that does not yet
 3. **Verify** package identifiers and APIs against the SDK source under `github.com/bugsee`. Never invent API names.
 4. **Write** `skills/bugsee-<platform>-sdk/SKILL.md` with the standard frontmatter (`name`, `description`, `license: MIT`, `metadata:` with `category: sdk-setup` and `parent: bugsee-sdk-setup`, `disable-model-invocation: true`, `allowed-tools`), a breadcrumb first body line, and the four phases.
 5. **Register** the skill in `skills/bugsee-sdk-setup/SKILL.md` (SDK Skills + Quick Lookup tables) and in `CONTRIBUTING.md`.
-6. **Validate**: `scripts/build-skill-tree.sh` then `scripts/build-skill-tree.sh --check`.
+6. **Validate**: the builder in `scripts/build-skill-tree.md` (see the command at the top of that file), then again with `--check`.
 
 ## Rules
 

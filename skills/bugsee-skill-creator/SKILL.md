@@ -66,9 +66,9 @@ Add the skill to the **SDK Skills** table and the **Quick Lookup** table in `ski
 
 ## Step 6 — Validate
 
+Run the skill-tree builder described in `scripts/build-skill-tree.md` (the command is at the top of that file) to regenerate `SKILL_TREE.md` and validate; run it again with `--check` for CI mode (fails if stale or invalid). Then:
+
 ```bash
-scripts/build-skill-tree.sh            # regenerate SKILL_TREE.md + validate
-scripts/build-skill-tree.sh --check    # CI mode: fail if stale or invalid
 grep -rn "TODO\|FIXME" skills/bugsee-<platform>-sdk/
 ```
 
