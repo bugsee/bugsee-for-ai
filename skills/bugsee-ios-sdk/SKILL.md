@@ -14,7 +14,7 @@ allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
 
 Opinionated wizard that scans an iOS project and either wires up Bugsee 7.x from scratch or migrates an existing 6.x integration — core SDK via Swift Package Manager, the separate Feedback package, breadcrumbs, blackout, and the new option-key family.
 
-> **7.x is the current iOS SDK** (GA since 7.0.0). Latest release: `7.0.1` on `https://github.com/bugsee/spm` and `https://github.com/bugsee/feedback-spm` (tagged 2026-11-03; re-verified 2026-11-04 against the SPM tags). The [iOS release notes](https://docs.bugsee.com/sdk/ios/release-notes/) still document through 7.0.0 — 7.0.1 pin, changelog gap, and "do not invent APIs" are under **SDK 7.0.1 — agent notes**. Keep `from: "7.0.0"` (Xcode: **Up to Next Major Version**). If you are maintaining an app that stays on the 6.x line, use the legacy [6.x skill](../bugsee-ios-sdk-6x/SKILL.md) instead; when upgrading from 6.x, follow the [migration guide](https://docs.bugsee.com/sdk/ios/migration/).
+> **7.x is the current iOS SDK** (GA since 7.0.0). Latest release: `7.2.0` on `https://github.com/bugsee/spm` and `https://github.com/bugsee/feedback-spm` (tagged 2026-12-07; verified 2026-12-07 against the SPM tags). 7.2.0 runs report handler callbacks off the main thread, caps a report at 5 attachments, and lets an app leave the video out of a single report — pin, upgrade checks, and "do not invent APIs" are under **SDK 7.2.0 — agent notes**. Use `from: "7.2.0"` (Xcode: **Up to Next Major Version**). If you are maintaining an app that stays on the 6.x line, use the legacy [6.x skill](../bugsee-ios-sdk-6x/SKILL.md) instead; when upgrading from 6.x, follow the [migration guide](https://docs.bugsee.com/sdk/ios/migration/).
 
 ## Invoke This Skill When
 
@@ -24,6 +24,7 @@ Opinionated wizard that scans an iOS project and either wires up Bugsee 7.x from
 - User mentions **blackout** (`startBlackout`, `endBlackout`, `isBlackout`).
 - User mentions **notification relay** (`Bugsee.notify`).
 - User mentions the **report handler** (`Bugsee.setReportHandler`, `BugseeReportHandler`), the **Crash Report Extension** (`BugseeCrashExtension`), or the separate **`BugseeFeedback`** package.
+- User wants to **leave the video out of a report** (`videoIncluded`, `BugseeReportOptionVideoIncluded`, the `…options:` variants of `upload`, `logError` and `logException`), or report **attachments** are missing (`addAttachment`, `bugseeAttachmentsForReport:`).
 - User mentions the `BugseeOption*` key family, `setUserIdentifier`, `showReportDialog`, `addSecureView`, or `addSecureRectangle`.
 - User needs **tvOS** or **visionOS** support (7.x only).
 
@@ -59,7 +60,8 @@ find . -name "AppDelegate.swift" -o -name "AppDelegate.m" 2>/dev/null | head -3
 grep -r "@main" --include="*.swift" 2>/dev/null | head -3
 
 # 6.x call sites that will not compile against 7.x
-grep -rnE "showReportController|showFeedbackController|setDefaultFeedbackGreeting|didReceiveNewFeedback|setView:.*asHidden|setView\(.*asHidden|addSecureRect\b|removeSecureRect\b|removeAllSecureRects|getAllSecureRects|isViewHidden|registerEvent|traceKey|registerNetworkEvent|removeNetworkEventFilter|setEmail|getEmail|clearEmail|getDeviceId|logAssert|hideKeyboard|testExceptionCrash|testSignalCrash|BugseeExceptionLoggingOptions|BugseeMergingRulesSkipFramesKey|logException.*options:|logError:[^;]*labels:|logError\(error:.*labels:|setDefaultCrashPriority|setDefaultErrorPriority|setDefaultBugPriority|Bugsee\.pause|Bugsee\.resume|\[Bugsee pause\]|\[Bugsee resume\]|clearAllAttribute\b" \
+# (A logException …options: call with a dictionary is valid 7.2.0 code; a 6.x one is caught by BugseeExceptionLoggingOptions.)
+grep -rnE "showReportController|showFeedbackController|setDefaultFeedbackGreeting|didReceiveNewFeedback|setView:.*asHidden|setView\(.*asHidden|addSecureRect\b|removeSecureRect\b|removeAllSecureRects|getAllSecureRects|isViewHidden|registerEvent|traceKey|registerNetworkEvent|removeNetworkEventFilter|setEmail|getEmail|clearEmail|getDeviceId|logAssert|hideKeyboard|testExceptionCrash|testSignalCrash|BugseeExceptionLoggingOptions|BugseeMergingRulesSkipFramesKey|includeVideo|logError:[^;]*labels:|logError\(error:.*labels:|setDefaultCrashPriority|setDefaultErrorPriority|setDefaultBugPriority|Bugsee\.pause|Bugsee\.resume|\[Bugsee pause\]|\[Bugsee resume\]|clearAllAttribute\b" \
   --include="*.swift" --include="*.m" --include="*.mm" . 2>/dev/null | grep -v "/Pods/" | head -40
 
 # Removed option keys and properties (build errors), and their raw strings (ignored; the Mach-exceptions one logs a warning)
@@ -102,7 +104,7 @@ Which file you edit depends on how the project is laid out.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/bugsee/spm", from: "7.0.0"),
+    .package(url: "https://github.com/bugsee/spm", from: "7.2.0"),
 ],
 targets: [
     .target(
@@ -115,11 +117,11 @@ targets: [
 ]
 ```
 
-Use `from:` (Xcode: **Up to Next Major Version**). Only a pre-release version (`-betaN`) needs `exact:`, because SwiftPM excludes pre-releases from version ranges. The package must also declare `platforms: [.iOS(.v15)]` or resolution fails.
+Use `from:` (Xcode: **Up to Next Major Version**). Only a pre-release version (`-betaN`) needs `exact:`, because SwiftPM excludes pre-releases from version ranges — and an app that also adds `BugseeFeedback` pins both exactly (see *Optional: in-app feedback*). The package must also declare `platforms: [.iOS(.v15)]` or resolution fails.
 
 Products: `Bugsee` (app target), `BugseeSwiftUI` (app target, instead of `Bugsee`, for `bugseeProtect()`), `BugseeCrashExtension` (a Crash Reporter Extension target only, iOS 27+).
 
-**`.xcodeproj` with no package manifest** — the reference lives in `<project>.xcodeproj/project.pbxproj` as an `XCRemoteSwiftPackageReference` plus an `XCSwiftPackageProductDependency` wired into the target's `packageProductDependencies`. Hand-editing that file corrupts projects. Do not attempt it: ask the user to add the package once through Xcode (**File → Add Package Dependencies…**, the URL above, dependency rule **Up to Next Major Version** from 7.0.0), then continue from Phase 3. Confirm it landed before moving on:
+**`.xcodeproj` with no package manifest** — the reference lives in `<project>.xcodeproj/project.pbxproj` as an `XCRemoteSwiftPackageReference` plus an `XCSwiftPackageProductDependency` wired into the target's `packageProductDependencies`. Hand-editing that file corrupts projects. Do not attempt it: ask the user to add the package once through Xcode (**File → Add Package Dependencies…**, the URL above, dependency rule **Up to Next Major Version** from 7.2.0), then continue from Phase 3. Confirm it landed before moving on:
 
 ```bash
 grep -c "XCRemoteSwiftPackageReference" *.xcodeproj/project.pbxproj
@@ -134,7 +136,12 @@ For builds that cannot use SwiftPM (Unity, hand-embedded frameworks): download `
 
 ### Optional: in-app feedback
 
-Feedback is no longer in the core framework. It ships as a separate Swift package, `BugseeFeedback`, published with every core release at `https://github.com/bugsee/feedback-spm`. Add it only if the app uses in-app feedback / chat, with the **Exact Version** rule at the same version as the core package — each `BugseeFeedback` release requires that core version exactly. Its package identity is `feedback-spm`: `.product(name: "BugseeFeedback", package: "feedback-spm")`.
+Feedback is no longer in the core framework. It ships as a separate Swift package, `BugseeFeedback`, published with every core release at `https://github.com/bugsee/feedback-spm`. Add it only if the app uses in-app feedback / chat, with the **Exact Version** rule at the same version as the core package — each `BugseeFeedback` release requires that core version exactly. Its package identity is `feedback-spm`: `.product(name: "BugseeFeedback", package: "feedback-spm")`. With Feedback, pin both packages exactly and change both when upgrading:
+
+```swift
+.package(url: "https://github.com/bugsee/spm", exact: "7.2.0"),
+.package(url: "https://github.com/bugsee/feedback-spm", exact: "7.2.0"),
+```
 
 ---
 
@@ -193,11 +200,11 @@ An iOS 15 deployment target is a prerequisite for all of the above. If the app i
 | `setEmail:` / `getEmail` / `clearEmail` | `setUserIdentifier:` / `getUserIdentifier` / `clearUserIdentifier` |
 | `clearAllAttribute` | `clearAllAttributes` |
 | `testExceptionCrash` / `testSignalCrash` | `testCrash` |
-| `uploadWithSummary:…:includeVideo:` | `uploadWithSummary:description:severity:labels:` |
-| `logError:labels:includeVideo:` / `logError:labels:` | `logError:`; labels via `addLabels:` on the report in `bugseeAttachmentsForReport:` |
-| `logException:options:completion:` | `logException:completion:` / `logException:domain:skipFrames:completion:` |
-| `logException:reason:options:completion:` | `logException:reason:completion:` / `logException:reason:domain:skipFrames:completion:` |
-| `BugseeExceptionLoggingOptions` (`exceptionDomain`, `mergingRules[BugseeMergingRulesSkipFramesKey]`, `labels`) | `domain:` / `skipFrames:` parameters of `logException`; labels via `addLabels:` on the report in `bugseeAttachmentsForReport:` (applies to every error report, not one call); `includeVideo` has no replacement |
+| `uploadWithSummary:…:includeVideo:` | `uploadWithSummary:description:severity:labels:`; for `includeVideo:NO`, `uploadWithSummary:description:severity:labels:options:` with `BugseeReportOptionVideoIncluded: @NO` |
+| `logError:labels:includeVideo:` / `logError:labels:` | `logError:` (for `includeVideo:NO`, `logError:options:` with `BugseeReportOptionVideoIncluded: @NO`); labels via `addLabels:` on the report in `bugseeAttachmentsForReport:` |
+| `logException:options:completion:` | Same selector, but `options:` is now an `NSDictionary` (`BugseeReportOptionDomain`, `BugseeReportOptionSkipFrames`, `BugseeReportOptionVideoIncluded`), not `BugseeExceptionLoggingOptions`; or `logException:completion:` / `logException:domain:skipFrames:completion:` |
+| `logException:reason:options:completion:` | Same selector with an `NSDictionary`, as above; or `logException:reason:completion:` / `logException:reason:domain:skipFrames:completion:` |
+| `BugseeExceptionLoggingOptions` (`exceptionDomain`, `mergingRules[BugseeMergingRulesSkipFramesKey]`, `labels`, `includeVideo`; `includeVideo` defaulted to `NO`, so a 6.x call that passed options sent no video — add `BugseeReportOptionVideoIncluded: @NO` to keep that) | `BugseeReportOptionDomain` / `BugseeReportOptionSkipFrames` / `BugseeReportOptionVideoIncluded` in the `options:` dictionary (or the `domain:` / `skipFrames:` parameters of `logException`); labels via `addLabels:` on the report in `bugseeAttachmentsForReport:` (applies to every error report, not one call) |
 | Swift `Bugsee.launch(token:options:)` _(dictionary)_ | Swift `Bugsee.launch(token:dictionaryOptions:)` |
 | Swift `Bugsee.relaunch(options:)` _(dictionary)_ | Swift `Bugsee.relaunch(dictionaryOptions:)` |
 | Swift `Bugsee.uploadReport(_:)` | Swift `Bugsee.upload(_:)` |
@@ -377,6 +384,54 @@ Bugsee.notify(title: "Checkout failed", body: "Provider returned 502")
 
 > A network filter does **not** reach breadcrumbs. If `setNetworkEventFilter` drops or rewrites a URL, repeat the rule in `setBreadcrumbFilter` or it will still appear in the breadcrumb trail.
 
+### Report handler, attachments, and leaving the video out
+
+A `BugseeReportHandler` sees every report before it is sent. The `BugseeReport` it receives is live: what you set on it is what gets uploaded. Set the handler before `launch` so it also sees the crash reports recovered at launch; Bugsee keeps a strong reference to it.
+
+```swift
+final class ReportHandler: NSObject, BugseeReportHandler {
+    // Never called on the main thread. `nonisolated`: a new Xcode project defaults to MainActor
+    // isolation, which would make this method main-actor code that traps when Bugsee calls it.
+    nonisolated func onBeforeReportCreated(_ report: BugseeReport, isTerminating: Bool,
+                                           completion: @escaping BugseeEmptyBlock) {
+        if !report.labels.contains("ios") {          // work that needs no main thread: before returning
+            report.labels = report.labels + ["ios"]
+        }
+        // Live reports only: a recovered crash report does not wait for this hop.
+        DispatchQueue.main.async {                   // main-thread state: hop asynchronously, never main.sync
+            report.setAttribute("screen", value: AppState.shared.currentScreen)   // AppState: your own
+            completion()                             // exactly once, from any thread
+        }
+    }
+}
+
+Bugsee.setReportHandler(ReportHandler())
+Bugsee.launch(token: "<your_app_token>")
+
+// Per call: leave the video out of the one report this call creates.
+Bugsee.logError(error: error, options: [BugseeReportOptionVideoIncluded: false])
+Bugsee.upload(summary: "Payment failed", description: "Card declined",
+              severity: BugseeSeverityHigh,   // a global constant, not .high
+              labels: ["payments"], options: [BugseeReportOptionVideoIncluded: false])
+```
+
+```objectivec
+[Bugsee logException:exception
+             options:@{ BugseeReportOptionDomain        : @"payments",
+                        BugseeReportOptionSkipFrames    : @1,
+                        BugseeReportOptionVideoIncluded : @NO }
+          completion:nil];
+```
+
+- **Threading.** The callbacks are never called on the main thread. For a report raised by the running app (the report dialog, `logError`, `logException`, `upload…`, a hang report), they run on a background queue of Bugsee's, one callback at a time, and Bugsee waits up to 30 seconds per callback for `completion`; past that the report goes on without later changes. For UI work, hop to the main queue asynchronously (`DispatchQueue.main.async`, `dispatch_async`) and call `completion` from there. Never wait for the main thread synchronously (`DispatchQueue.main.sync`, `dispatch_sync`): during a hang that waits out the 30 seconds and holds every other report's callbacks behind it. Do slow work on a queue of your own. In Swift, mark both callbacks `nonisolated`: new Xcode projects set Default Actor Isolation to MainActor, which silently makes the handler's methods main-actor code; it compiles without a warning, and Swift 6 traps when Bugsee calls it off the main thread. Do not isolate the handler type to `@MainActor` either. A change made in an asynchronous hop arrives after the method returns, so it misses a recovered crash report and, past the 30 seconds, a hang report: decide privacy with blackout or secure views, not from a hop to the main thread.
+- **Recovered crash reports.** A crash or abnormal exit recovered on the next launch calls the handler off the main thread and waits only about 3 seconds for the method to return, not for `completion`. A change that must reach crash reports is made before the method returns, without the main thread. A Swift `async` implementation (allowed for either callback, without `completion`) does its work after returning, so it cannot guarantee that.
+- **Not exactly once.** If the app is killed while callbacks run, a live report is sent without their changes, and a recovered crash can be recovered again with the callbacks called again. Make a second run harmless: assign `labels` rather than calling `addLabel:`, and look in `attachments` before adding one.
+- **Attachments.** A report holds at most 5 attachments of at most 3 MB (3 × 1024 × 1024 bytes) each, counting every source together: `BugseeExtendedReport`, `addAttachment:` (from a handler or the delegate) and what `bugseeAttachmentsForReport:` returns, which adds at most 3. An attachment over 3 MB or past the fifth is dropped, and Bugsee logs a console message naming it; an attachment with no data is dropped too. `clearAttachments` frees the slots.
+- **Leaving the video out.** `videoIncluded` (default `YES`) on `BugseeReport` and `BugseeExtendedReport`. `NO` leaves the video out of that one report and keeps everything else, the screenshot, logs, network events and attachments included; the report lists the video as absent with the reason `excluded_by_app` (or `not_enabled` / `low_disk_memory` when that is why there is no video). Set it before the report is submitted: in the report handler, on a `BugseeExtendedReport` before `Bugsee.upload(_:)`, or per call with `BugseeReportOptionVideoIncluded`. In `bugseeAttachmentsForReport:` it is best effort: it takes effect only when Bugsee actually calls that method for the report. It does not redact frames already captured: a later report whose window overlaps them still includes them. To keep content out of every report, use blackout or secure views ([video privacy](https://docs.bugsee.com/sdk/ios/privacy/video/#leave-the-video-out-of-a-report)).
+- **Per-call options.** `uploadWithSummary:description:severity:labels:options:`, `logError:options:`, `logException:options:completion:` and `logException:reason:options:completion:` (Swift `upload(summary:description:severity:labels:options:)`, `logError(error:options:)`, `logException(exception:options:completion:)`, `logException(name:reason:options:completion:)`). `BugseeReportOptionVideoIncluded` is read by all four and counts only as a boolean (`@NO`, Swift `false`): `@0` and `@1` are numbers and are ignored. `BugseeReportOptionDomain` (a string) and `BugseeReportOptionSkipFrames` (an integer) are read by `logException` only and mean what its `domain:` / `skipFrames:` parameters mean. A value of the wrong type is ignored and logged; a missing one takes its default. A report handler still sees the resulting `videoIncluded` and can change it.
+
+Details: [report handler](https://docs.bugsee.com/sdk/ios/report-handler/#completion-and-time-limits).
+
 ### BugseeAgent build info and size analysis
 
 The same `BugseeAgent` post-action that uploads dSYMs also registers a build record (version, configuration, VCS context, timings, Mach-O `LC_UUID`). Size analysis is opt-in.
@@ -446,9 +501,15 @@ Full workflow, including manual upload of App Store Connect dSYMs: [`bugsee-uplo
 
 ---
 
-## SDK 7.0.1 — agent notes
+## SDK 7.2.0 — agent notes
 
-- **Patch pin.** SPM latest (`7.0.1` on `bugsee/spm` and `bugsee/feedback-spm`, tagged 2026-11-03; re-verified 2026-11-04). `Package.swift` on both packages only moved the binary URL / `exact:` pin from 7.0.0 to 7.0.1 — products, platforms, and the `BugseeCrashExtension` / `BugseeSwiftUI` layout are unchanged. The [iOS release notes](https://docs.bugsee.com/sdk/ios/release-notes/) still stop at 7.0.0. **No documented public API or `Options` change** relative to 7.0.0 — do not invent any. Pin **7.0.1** anyway. Keep `from: "7.0.0"` (Xcode: **Up to Next Major Version**); it resolves 7.0.1. Feedback still needs **Exact Version** at the same tag as core.
+- **Pin.** SPM latest: `7.2.0` on `bugsee/spm` and `bugsee/feedback-spm` (tagged 2026-12-07; verified 2026-12-07). Products (`Bugsee`, `BugseeSwiftUI`, `BugseeCrashExtension`) and platforms (iOS 15, tvOS 15, visionOS 1) are unchanged. Use `from: "7.2.0"` (Xcode: **Up to Next Major Version** from 7.2.0): the APIs and behaviour below need 7.2.0, and a lower bound of `7.0.0` lets an existing `Package.resolved` stay on an older 7.x. `BugseeFeedback` 7.2.0 requires core 7.2.0 exactly and has no API or behaviour changes. The 7.2.0 public headers (`Bugsee.h`, `BugseeReport.h`, `BugseeExtendedReport.h`) are authoritative: if a docs.bugsee.com page or the [release notes](https://docs.bugsee.com/sdk/ios/release-notes/) disagree with this section or do not list 7.2.0 yet, they predate it. Do not invent APIs.
+- **Report handler: since 7.2.0 never on the main thread.** A handler written for an earlier 7.x may rely on the main thread. When upgrading, check every `BugseeReportHandler` callback: move UI access into `DispatchQueue.main.async` / `dispatch_async` with `completion` called from there, and remove `DispatchQueue.main.sync`, `dispatch_sync`, `MainActor.assumeIsolated` and main-thread assertions. In Swift, mark the callbacks `nonisolated` (a project with Default Actor Isolation set to MainActor, the new-project default, otherwise makes them main-actor code that traps off the main thread). Hang reports also get the handler's changes now. Rules: *Report handler, attachments, and leaving the video out* in Phase 4.
+- **Attachments: since 7.2.0, 5 per report in all.** The 5-attachment, 3 MB-each limit counts every source together, and `bugseeAttachmentsForReport:` adds at most 3 of what it returns. An app that adds attachments from several places can hit it; when a user reports a missing attachment, look for Bugsee's console message naming the dropped one.
+- **Leaving the video out: since 7.2.0.** `videoIncluded` and the four `…options:` selectors with `BugseeReportOptionVideoIncluded`, `BugseeReportOptionDomain` and `BugseeReportOptionSkipFrames` exist only from 7.2.0. They are also the 7.x replacement for 6.x `includeVideo:` and `BugseeExceptionLoggingOptions` (Phase 2b). A cross-platform wrapper or plugin that may run against an older iOS SDK checks `respondsToSelector:` before calling an `…options:` selector, and falls back to the plain one. Probe `logError:options:` (`[Bugsee respondsToSelector:@selector(logError:options:)]`) for all four: the 6.x SDK also answers to `logException:options:completion:` and `logException:reason:options:completion:`, but there `options:` is a `BugseeExceptionLoggingOptions`, not a dictionary. Code compiled against a pre-7.2.0 SDK cannot name these selectors at all: build against the 7.2.0 headers, or make the call dynamically after the probe.
+- **Severity in Swift.** `BugseeSeverityLevel` is not a Swift enum: use the global constants `BugseeSeverityLow`, `BugseeSeverityMedium`, `BugseeSeverityHigh`, `BugseeSeverityCritical`, `BugseeSeverityBlocker`, not `.high`.
+- **Upgrading from 7.0.x.** Since 7.1.0 shake-to-report (`shakeToReport` / `BugseeOptionReportingTriggerByShake`) is off by default; a 7.0.x app that relied on shake must set it to `YES`. 7.0.x also armed the screenshot trigger whatever the options said; since 7.1.0 both triggers follow the launch options (`BugseeOptionReportingTriggerByScreenshot` defaults to `NO`). URLs recorded in performance spans are redacted whatever `sanitizeNetworkData` says.
+- **Fixes with no API.** After a launch that ended before the app became active (such as a startup crash), the next launch holds the main thread for at most about half a second while it starts sending the waiting reports; after two such launches in a row it waits until they are sent, up to 8 seconds. The hang detector reports neither wait. An unhandled exception a cross-platform wrapper passes before the app becomes active is reported at the next launch (none while crash reporting is off).
 
 ---
 
