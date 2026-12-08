@@ -79,7 +79,7 @@ The plugin connects the Bugsee MCP server at `https://api.bugsee.com/mcp`. It ex
 
 ## Contributing
 
-Skills are single `SKILL.md` files under `skills/`. To add or update one, use the `bugsee-skill-creator` skill or follow `AGENTS.md`, then run:
+Skills are single `SKILL.md` files under `skills/`. To add or update one, use the `bugsee-skill-creator` skill or follow `CONTRIBUTING.md`, then run:
 
 ```bash
 scripts/build-skill-tree.sh        # regenerate SKILL_TREE.md + validate
