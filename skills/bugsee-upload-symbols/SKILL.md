@@ -2,10 +2,11 @@
 name: bugsee-upload-symbols
 description: Make Bugsee stack traces readable by uploading debug symbols, source maps, and mapping files. Use when crash traces are unsymbolicated, minified, or obfuscated, or when asked to upload dSYMs, source maps, Android mapping/ProGuard/R8 files, IL2CPP symbols, or Unity Mono portable PDBs.
 license: MIT
-category: workflow
-parent: bugsee-workflow
 disable-model-invocation: true
-allowed-tools: Bash(bugsee-cli:*), Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: workflow
+  parent: bugsee-workflow
 ---
 
 > [All Skills](../../SKILL_TREE.md) > [Workflows](../bugsee-workflow/SKILL.md) > Upload Symbols
@@ -48,7 +49,7 @@ The iOS SDK's `BugseeAgent` script runs from the scheme's **Archive → Post-act
 
 ```bash
 # Run Script build phase, after "Embed Frameworks"
-"$SRCROOT/path/to/bugsee-cli" xcode upload-dsyms --app-token "$BUGSEE_APP_TOKEN"
+"$SRCROOT/path/to/bugsee-cli" xcode upload-dsyms --app-token "YOUR_APP_TOKEN"
 ```
 
 It reads `DWARF_DSYM_FOLDER_PATH` (which Xcode sets in every Run Script phase) and falls back to `<ARCHIVE_PATH>/dSYMs`. Requires CLI **0.7.7+**.

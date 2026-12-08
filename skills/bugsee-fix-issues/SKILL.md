@@ -2,10 +2,11 @@
 name: bugsee-fix-issues
 description: Triage and fix Bugsee crashes, errors, memory/thread leaks, and bug reports using the Bugsee MCP server. Use when asked to fix a Bugsee issue, debug a crash, exception, or memory leak, investigate a bug report, root-cause a production issue, or when given a Bugsee issue key like MYAPP-123.
 license: MIT
-category: workflow
-parent: bugsee-workflow
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: workflow
+  parent: bugsee-workflow
 ---
 
 > [All Skills](../../SKILL_TREE.md) > [Workflows](../bugsee-workflow/SKILL.md) > Fix Issues

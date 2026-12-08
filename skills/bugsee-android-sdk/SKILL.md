@@ -2,10 +2,11 @@
 name: bugsee-android-sdk
 description: Full Bugsee SDK setup for Android (7.x — the current SDK). Use when asked to add Bugsee to Android, install bugsee-android, or set up bug reporting, crash reporting, video recording, APM, or network monitoring for Android apps. For legacy 6.x apps, use bugsee-android-sdk-6x.
 license: MIT
-category: sdk-setup
-parent: bugsee-sdk-setup
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: sdk-setup
+  parent: bugsee-sdk-setup
 ---
 
 > [All Skills](../../SKILL_TREE.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > Android SDK

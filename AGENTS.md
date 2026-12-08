@@ -7,7 +7,7 @@ Guidance for AI coding assistants working **in this repository** (authoring and 
 `bugsee-for-ai` is the Bugsee plugin for AI coding assistants (Claude Code, Cursor, OpenAI Codex). It provides:
 
 - **Skills** — opinionated wizards that install and configure Bugsee SDKs, debug Bugsee issues, and upload symbols.
-- **MCP server** — the Bugsee MCP at `https://api.bugsee.com/mcp`, declared inline in the Claude plugin manifest and in the repo-root `.mcp.json` (auto-discovered by Cursor), so issue context is available to the assistant.
+- **MCP server** — the Bugsee MCP at `https://api.bugsee.com/mcp`, declared in the repo-root `.mcp.json` (auto-discovered by Claude Code, Cursor and Codex), so issue context is available to the assistant.
 
 Symbol upload and build-time metadata run through [`bugsee-cli`](https://docs.bugsee.com/cli/), one cross-platform binary that every Bugsee build integration shells out to. The `bugsee-cli` skill is its reference; verify any command or flag against `bugsee-cli <command> --help`, which is authoritative for an installed version — the docs site trails the binary.
 
@@ -17,7 +17,7 @@ Symbol upload and build-time metadata run through [`bugsee-cli`](https://docs.bu
 skills/                 # SDK setup, workflow, and internal skills (one SKILL.md per dir)
 scripts/                # build-skill-tree.sh — regenerate + validate SKILL_TREE.md
 assets/                 # logo.svg
-.claude-plugin/         # Claude Code plugin metadata (+ inline MCP server)
+.claude-plugin/         # Claude Code plugin metadata
 .cursor-plugin/         # Cursor plugin metadata
 .codex-plugin/          # OpenAI Codex plugin manifest
 .agents/                # agent definitions used by the skill-drift workflow
