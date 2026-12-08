@@ -22,7 +22,7 @@ assets/                 # logo.svg
 .codex-plugin/          # OpenAI Codex plugin manifest
 .agents/                # agent definitions used by the skill-drift workflow
 .github/workflows/      # CI validation + weekly skill-drift detection (needs one-time setup)
-warden.toml             # declared tool policy mirrored by the drift workflow's --allowedTools
+warden.md               # declared tool policy mirrored by the drift workflow's --allowedTools
 .mcp.json               # MCP server config for auto-discovery
 CONTRIBUTING.md         # this file
 SKILL_TREE.md           # generated sitemap of every skill
@@ -96,7 +96,7 @@ The `bugsee-skill-creator` skill documents this end-to-end.
 - **Bugsee-only.** No file in this repo may reference or mention other monitoring vendors, their hosted skill sites, or their MCP endpoints. Use `docs.bugsee.com` and `api.bugsee.com`. The Validate Skill Tree CI job hard-fails on the primary competitor's name; reviewers enforce the broader no-other-vendor rule.
 - Verify SDK APIs against the docs (`docs.bugsee.com`) and the SDK source (`github.com/bugsee`) — never invent API names.
 - Keep skills single-file unless a platform genuinely needs reference files.
-- When you change the drift workflow's `--allowedTools`, update `warden.toml`'s allow list to match — it mirrors that allowlist but is not auto-enforced.
+- When you change the drift workflow's `--allowedTools`, update `warden.md`'s allow list to match — it mirrors that allowlist but is not auto-enforced.
 - Codex compatibility: Codex auto-discovers `./skills` and `./.mcp.json` and ignores the `disable-model-invocation` flag (so the shared skills work in Codex unchanged). Codex's optional `validate_plugin.py` lint flags that flag — expected, not a load-time error.
 
 ## Commit Attribution
