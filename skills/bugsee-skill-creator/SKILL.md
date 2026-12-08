@@ -44,10 +44,11 @@ Create `skills/bugsee-<platform>-sdk/SKILL.md` with this frontmatter:
 name: bugsee-<platform>-sdk
 description: Full Bugsee SDK setup for <Platform>. Use when asked to add Bugsee to <Platform>, install <package>, or set up bug reporting, crash reporting, and video recording for <Platform> applications.
 license: MIT
-category: sdk-setup
-parent: bugsee-sdk-setup
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: sdk-setup
+  parent: bugsee-sdk-setup
 ---
 ```
 
