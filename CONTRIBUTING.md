@@ -1,4 +1,4 @@
-# Agent Instructions
+# Contributing and Agent Instructions
 
 Guidance for AI coding assistants working **in this repository** (authoring and maintaining the plugin). For how the plugin is used by end users, see `README.md`.
 
@@ -24,7 +24,7 @@ assets/                 # logo.svg
 .github/workflows/      # CI validation + weekly skill-drift detection (needs one-time setup)
 warden.toml             # declared tool policy mirrored by the drift workflow's --allowedTools
 .mcp.json               # MCP server config for auto-discovery
-AGENTS.md / CLAUDE.md   # this file (CLAUDE.md is a symlink to AGENTS.md)
+CONTRIBUTING.md         # this file
 SKILL_TREE.md           # generated sitemap of every skill
 ```
 

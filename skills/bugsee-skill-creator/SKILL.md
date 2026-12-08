@@ -62,7 +62,7 @@ Follow with the H1 title and the four phases. End with a **Verification** step a
 
 ## Step 5 — Register in the Router
 
-Add the skill to the **SDK Skills** table and the **Quick Lookup** table in `skills/bugsee-sdk-setup/SKILL.md`, and to the relevant table in `AGENTS.md`. Do this *before* validating — the validator requires every skill with a `parent` to be listed in its parent router.
+Add the skill to the **SDK Skills** table and the **Quick Lookup** table in `skills/bugsee-sdk-setup/SKILL.md`, and to the relevant table in `CONTRIBUTING.md`. Do this *before* validating — the validator requires every skill with a `parent` to be listed in its parent router.
 
 ## Step 6 — Validate
 
