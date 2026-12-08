@@ -2,10 +2,11 @@
 name: bugsee-xamarin-sdk
 description: Full Bugsee SDK setup for Xamarin. Use when asked to add Bugsee to Xamarin, install Bugsee NuGet for Xamarin, or set up bug reporting, crash reporting, and video recording for Xamarin applications.
 license: MIT
-category: sdk-setup
-parent: bugsee-sdk-setup
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: sdk-setup
+  parent: bugsee-sdk-setup
 ---
 
 > [All Skills](../../SKILL_TREE.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > Xamarin SDK

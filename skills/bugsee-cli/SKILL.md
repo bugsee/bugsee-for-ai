@@ -2,10 +2,11 @@
 name: bugsee-cli
 description: Reference for the Bugsee CLI (`bugsee-cli`) — the single binary that uploads debug symbols, source maps, and build artefacts, and resolves build metadata in CI. Use when installing or invoking bugsee-cli, wiring it into a build script or CI job, choosing a command or flag, pinning a minimum CLI version, or interpreting a bugsee-cli exit code or error.
 license: MIT
-category: workflow
-parent: bugsee-workflow
 disable-model-invocation: true
-allowed-tools: Bash(bugsee-cli:*), Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: workflow
+  parent: bugsee-workflow
 ---
 
 > [All Skills](../../SKILL_TREE.md) > [Workflows](../bugsee-workflow/SKILL.md) > Bugsee CLI
@@ -32,8 +33,7 @@ bugsee-cli --version    # -> "bugsee-cli 0.9.0"
 
 | Channel | Command | Use for |
 |---|---|---|
-| Installer script | `curl --proto '=https' --tlsv1.2 -sSfL -o "${TMPDIR:-/tmp}/bugsee-install.sh" https://download.bugsee.com/cli/install.sh && sh "${TMPDIR:-/tmp}/bugsee-install.sh"; rm -f "${TMPDIR:-/tmp}/bugsee-install.sh"` | macOS / Linux, generic CI |
-| Installer script | `irm https://download.bugsee.com/cli/install.ps1 -OutFile "$env:TEMP\bugsee-install.ps1"; powershell -ExecutionPolicy ByPass -File "$env:TEMP\bugsee-install.ps1"; Remove-Item "$env:TEMP\bugsee-install.ps1"` | Windows |
+| Docs install page | Shell and PowerShell installer scripts are documented at <https://docs.bugsee.com/cli/>; follow the instructions there (this skill does not embed them) | macOS / Linux / Windows, generic CI |
 | npm | `npm i -D --save-exact @bugsee/cli@0.9.0` then `npx bugsee-cli`; one-shot: `npx @bugsee/cli@0.9.0` | JS toolchains — React Native, Cordova, Capacitor, web |
 | Homebrew | Bugsee tap | macOS developer machines |
 

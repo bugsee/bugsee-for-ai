@@ -2,10 +2,11 @@
 name: bugsee-kmp-sdk
 description: Full Bugsee SDK setup for Kotlin Multiplatform. Use when asked to add Bugsee to KMP, install bugsee-kotlin-multiplatform, or set up bug reporting, crash reporting, and video recording for KMP applications.
 license: MIT
-category: sdk-setup
-parent: bugsee-sdk-setup
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: sdk-setup
+  parent: bugsee-sdk-setup
 ---
 
 > [All Skills](../../SKILL_TREE.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > KMP SDK

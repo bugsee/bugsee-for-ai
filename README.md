@@ -45,7 +45,7 @@ This repo is also a Codex plugin (`.codex-plugin/plugin.json`). Codex auto-disco
 
 ### From Source
 
-Clone the repository and load it as a local plugin/marketplace in your assistant. The skills live in `skills/`, and the MCP server is declared in `.mcp.json` and the Claude plugin manifest.
+Clone the repository and load it as a local plugin/marketplace in your assistant. The skills live in `skills/`, and the MCP server is declared in `.mcp.json`.
 
 ## Skills
 

@@ -2,7 +2,7 @@
   "name": "bugsee",
   "displayName": "Bugsee",
   "description": "Bugsee plugin for Claude Code: set up Bugsee SDKs, debug crashes and bug reports, inspect builds for size and dependency vulnerabilities, and upload symbols — via the Bugsee MCP server and skills.",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "author": {
     "name": "Bugsee"
   },
@@ -21,11 +21,5 @@
   "documentationUrl": "https://docs.bugsee.com/mcp/",
   "supportUrl": "https://github.com/bugsee/bugsee-for-ai/issues",
   "privacyPolicyUrl": "https://bugsee.com/privacy/",
-  "termsOfServiceUrl": "https://bugsee.com/tos/",
-  "mcpServers": {
-    "bugsee": {
-      "type": "http",
-      "url": "https://api.bugsee.com/mcp"
-    }
-  }
+  "termsOfServiceUrl": "https://bugsee.com/tos/"
 }

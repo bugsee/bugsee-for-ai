@@ -2,10 +2,11 @@
 name: bugsee-javascript-sdk
 description: Full Bugsee SDK setup for JavaScript runtimes (public beta). Use when asked to add Bugsee to a web app, Node.js server, Bun, Electron, Next.js, React, Vue, Angular, Svelte, Express, Cloudflare Workers or Vercel Edge project, install @bugsee/bugsee, or troubleshoot JavaScript error capture.
 license: MIT
-category: sdk-setup
-parent: bugsee-sdk-setup
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: sdk-setup
+  parent: bugsee-sdk-setup
 ---
 
 > [All Skills](../../SKILL_TREE.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > JavaScript SDK

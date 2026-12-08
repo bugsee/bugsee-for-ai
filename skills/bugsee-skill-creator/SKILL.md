@@ -2,9 +2,10 @@
 name: bugsee-skill-creator
 description: Author or update a Bugsee SDK setup skill for this plugin. Use when contributing a new platform skill, refreshing an existing one against the latest docs/SDK, or fixing skill drift. Internal contributor tool.
 license: MIT
-category: internal
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: internal
 ---
 
 > [All Skills](../../SKILL_TREE.md) > Skill Creator
@@ -25,10 +26,8 @@ Pin down the exact platform, package/artifact identifiers, the launch API, and t
 
 Fetch the canonical pages and prefer them over memory (APIs change):
 
-```bash
-curl -sL https://docs.bugsee.com/sdk/<platform>/installation/
-curl -sL https://docs.bugsee.com/sdk/<platform>/configuration/
-```
+- https://docs.bugsee.com/sdk/<platform>/installation/
+- https://docs.bugsee.com/sdk/<platform>/configuration/
 
 Capture install commands, the `Bugsee.launch()` placement, and the real option names from the configuration page.
 
@@ -45,10 +44,11 @@ Create `skills/bugsee-<platform>-sdk/SKILL.md` with this frontmatter:
 name: bugsee-<platform>-sdk
 description: Full Bugsee SDK setup for <Platform>. Use when asked to add Bugsee to <Platform>, install <package>, or set up bug reporting, crash reporting, and video recording for <Platform> applications.
 license: MIT
-category: sdk-setup
-parent: bugsee-sdk-setup
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: sdk-setup
+  parent: bugsee-sdk-setup
 ---
 ```
 

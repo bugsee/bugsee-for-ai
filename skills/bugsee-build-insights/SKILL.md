@@ -2,10 +2,11 @@
 name: bugsee-build-insights
 description: Inspect builds and catch regressions with the Bugsee MCP server — app/install size, dependency changes, build timings, and dependency vulnerabilities (SCA). Use when asked about a build's size, whether a release regressed, what a build added or removed, the latest build of each variant, or to audit or re-scan a build's dependency vulnerabilities.
 license: MIT
-category: workflow
-parent: bugsee-workflow
 disable-model-invocation: true
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: workflow
+  parent: bugsee-workflow
 ---
 
 > [All Skills](../../SKILL_TREE.md) > [Workflows](../bugsee-workflow/SKILL.md) > Build Insights

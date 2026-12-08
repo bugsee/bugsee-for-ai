@@ -2,8 +2,9 @@
 name: bugsee-sdk-setup
 description: Set up Bugsee in any mobile, cross-platform, web, Node.js, Electron or other JavaScript project. Detects the user's platform and loads the right SDK skill. Use when asked to add Bugsee, install a Bugsee SDK, or set up bug reporting, crash reporting, or video recording in an app.
 license: MIT
-role: router
-allowed-tools: Read, Edit, Write, WebFetch, Glob, Grep
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  role: router
 ---
 
 > [All Skills](../../SKILL_TREE.md)
@@ -17,9 +18,9 @@ Set up Bugsee bug reporting, crash reporting, video recording, and network monit
 Each SDK skill is a complete, opinionated setup wizard. Read the whole skill before acting — these files are detailed and fetch tools often summarize them, losing steps that matter.
 
 - **Installed as a plugin (Claude Code / Cursor):** the SDK skills are bundled locally. Open the skill linked in the **Skill** column below and follow it.
-- **Standalone / other agents:** download the full skill with `curl` from this repository, then read and follow it:
+- **Standalone / other agents:** open the full skill from this repository in your agent's file or web reader, then read and follow it:
 
-      curl -sL https://raw.githubusercontent.com/bugsee/bugsee-for-ai/main/skills/bugsee-ios-sdk/SKILL.md
+      https://raw.githubusercontent.com/bugsee/bugsee-for-ai/main/skills/bugsee-ios-sdk/SKILL.md
 
   Use the matching `skills/bugsee-*-sdk/SKILL.md` path from the **Standalone path** column. Do not fetch from `https://docs.bugsee.com/ai/agent-skills/` — those published copies currently lag this plugin and must not be used for version pins or the iOS SPM URL.
 
