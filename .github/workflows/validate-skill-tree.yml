@@ -18,7 +18,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate SKILL_TREE.md and skill frontmatter
-        run: bash scripts/build-skill-tree.sh --check
+        run: |
+          awk '/^```bash$/{f=1;next} /^```$/{f=0} f' scripts/build-skill-tree.md | bash -s -- --check
 
       - name: Ensure no external monitoring-vendor references
         run: |
