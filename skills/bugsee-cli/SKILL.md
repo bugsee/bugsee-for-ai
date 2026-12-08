@@ -33,7 +33,7 @@ bugsee-cli --version    # -> "bugsee-cli 0.9.0"
 
 | Channel | Command | Use for |
 |---|---|---|
-| Installer script | Follow the install instructions at <https://docs.bugsee.com/cli/> (macOS / Linux / Windows) | Generic CI, developer machines |
+| Docs install page | Shell and PowerShell installer scripts are documented at <https://docs.bugsee.com/cli/>; follow the instructions there (this skill does not embed them) | macOS / Linux / Windows, generic CI |
 | npm | `npm i -D --save-exact @bugsee/cli@0.9.0` then `npx bugsee-cli`; one-shot: `npx @bugsee/cli@0.9.0` | JS toolchains — React Native, Cordova, Capacitor, web |
 | Homebrew | Bugsee tap | macOS developer machines |
 
