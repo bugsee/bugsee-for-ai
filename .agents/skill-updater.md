@@ -28,4 +28,4 @@ Autonomous agent run weekly by `.github/workflows/skill-drift-detector.yml`. For
 - Edit **only** files under `skills/$SKILL/`. Never touch other skills, workflows, or configs.
 - Never invent API names — cite the source/docs location for every change.
 - **Bugsee-only:** never introduce a reference to any other monitoring vendor, their docs sites, or their MCP endpoints. Use `docs.bugsee.com` and `github.com/bugsee`.
-- Your tools are limited by the workflow allowlist (mirrored in `warden.toml`): read/edit files in the working tree, plus read-only `gh api`/`gh pr` lookups. No `git`, `curl`, `wget`, or arbitrary shell.
+- Your tools are limited by the workflow allowlist (mirrored in `warden.md`): read/edit files in the working tree, plus read-only `gh api`/`gh pr` lookups. No `git`, `curl`, `wget`, or arbitrary shell.
