@@ -23,6 +23,7 @@ Opinionated wizard that scans an iOS project and either wires up Bugsee 7.x from
 - User mentions **breadcrumbs** (`Bugsee.addBreadcrumb`, `setBreadcrumbFilter`, `getExchangeFactory`).
 - User mentions **blackout** (`startBlackout`, `endBlackout`, `isBlackout`).
 - User mentions **notification relay** (`Bugsee.notify`).
+- User mentions **shake-to-report** (`shakeToReport` / `BugseeOptionReportingTriggerByShake`) being off by default in 7.1.0.
 - User mentions the **report handler** (`Bugsee.setReportHandler`, `BugseeReportHandler`), the **Crash Report Extension** (`BugseeCrashExtension`), or the separate **`BugseeFeedback`** package.
 - User wants to **leave the video out of a report** (`videoIncluded`, `BugseeReportOptionVideoIncluded`, the `…options:` variants of `upload`, `logError` and `logException`), or report **attachments** are missing (`addAttachment`, `bugseeAttachmentsForReport:`).
 - User mentions the `BugseeOption*` key family, `setUserIdentifier`, `showReportDialog`, `addSecureView`, or `addSecureRectangle`.
@@ -157,9 +158,11 @@ Work in this order — it is not arbitrary:
    `BugseeOptionDetectAndReportEarlyCrash`) and adaptive video
    (`BugseeOptionCaptureVideoAdaptive`), uses the `MachAndBSD` crash handler
    (`BugseeOptionCaptureCrashHandlerType`) and raises `BugseeOptionConfigMaxDataSize` from 50
-   to 150 MB. Shake-to-report (`BugseeOptionReportingTriggerByShake`) stays off, as in 6.x,
-   so with the defaults no gesture opens the report dialog. Ask the user which 6.x behaviors to
-   keep and whether their users need a report gesture, and pin those
+   to 150 MB. Shake-to-report (`BugseeOptionReportingTriggerByShake`) is off in 7.1.0, as in
+   6.x — it was on in 7.0.x; 7.1.0 turned it back off ([release notes 7.1.0](https://docs.bugsee.com/sdk/ios/release-notes/)).
+   With the 7.1.0 defaults no gesture opens the report dialog. A 6.x app that never set shake
+   keeps that off default; a 7.0.x app that relied on shake must set it to `YES`. Ask the user
+   which 6.x behaviors to keep and whether their users need a report gesture, and pin those
    ([§3](https://docs.bugsee.com/sdk/ios/migration/#3-defaults-that-changed)).
 2. **Build.** The removed keys and APIs surface as compiler errors, so let the build drive
    the rest. Two things do not: the `BugseeDelegate` methods' new Swift names (a Swift
@@ -313,7 +316,7 @@ Options are passed as a `BugseeOptions` object, as a dictionary keyed by the `Bu
 
 ```swift
 let options = BugseeOptions.default()
-options.shakeToReport = true
+options.shakeToReport = true   // off by default since 7.1.0; set YES/true to keep shake-to-report
 options.maxRecordingTime = 60
 
 // Options with no BugseeOptions property are set by key:
@@ -329,7 +332,7 @@ Bugsee.launch(token: "<your_app_token>", options: options)
 
 ```objectivec
 BugseeOptions *options = [BugseeOptions defaultOptions];
-options.shakeToReport = YES;
+options.shakeToReport = YES;   // off by default since 7.1.0; set YES to keep shake-to-report
 options.maxRecordingTime = 60;
 
 [options updateLaunchOptions:@{
@@ -351,11 +354,13 @@ Commonly used option keys:
 | `BugseeOptionCaptureNetwork` | `YES` | Network traffic capture. |
 | `BugseeOptionCaptureBreadcrumbs` | `NO` | Automatic breadcrumb collection (new in 7.x). |
 | `BugseeOptionDetectAndReportCrash` | `YES` | Crash capture. |
-| `BugseeOptionReportingTriggerByShake` | `NO` | Shake-to-report gesture. |
+| `BugseeOptionReportingTriggerByShake` | `NO` | Shake-to-report gesture. **Off since 7.1.0** (was `YES` in 7.0.x, `NO` in 6.x). Enable explicitly if wanted. |
 | `BugseeOptionReportingTriggerByScreenshot` | `NO` | Screenshot-to-report trigger. Was `YES` in 6.x. |
 | `BugseeOptionConfigDuration` | `60` | Max recording duration, seconds. |
 | `BugseeOptionConfigWifiOnlyUpload` | `NO` | Restrict uploads to Wi-Fi. |
 | `BugseeOptionPerformanceMonitoring` | `YES` | APM master switch. |
+
+> **Shake-to-report is off by default on iOS 7.1.0.** `BugseeOptionReportingTriggerByShake` (`shakeToReport`) defaults to `NO`. It was `YES` in 7.0.x (6.x→7.0 aligned it with Android) and 7.1.0 turned it back off, matching 6.x. iOS has no notification-bar trigger (that is Android-only); screenshot-to-report is also off. Enable a trigger explicitly if the app relies on it. See [configuration](https://docs.bugsee.com/sdk/ios/configuration/) and [release notes 7.1.0](https://docs.bugsee.com/sdk/ios/release-notes/).
 
 Full list: [configuration](https://docs.bugsee.com/sdk/ios/configuration/) · [6.x → 7.x key map](https://docs.bugsee.com/sdk/ios/migration/#2-option-keys).
 
