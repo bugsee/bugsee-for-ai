@@ -147,7 +147,7 @@ pluginManagement {
 }
 ```
 
-With the plugin applied, the core `com.bugsee:bugsee-android` artifact is auto-pulled (bounded to the same MAJOR.MINOR series as the plugin's `sdk-min-version`). Dependency-driven extensions (OkHttp, Ktor 2/3, Cronet, Compose) are auto-installed when the matching library is in the graph. Feedback, NDK, and leak are **not** dependency-driven — enable them with the DSL toggles above.
+With the plugin applied, the core `com.bugsee:bugsee-android` artifact is auto-pulled (at or above the plugin's `sdk-min-version`, within the same major series). Dependency-driven extensions (OkHttp, Ktor 2/3, Cronet, Compose) are auto-installed when the matching library is in the graph. Feedback, NDK, and leak are **not** dependency-driven — enable them with the DSL toggles above.
 
 From plugin **4.0.6** (carried into 4.0.7, 4.0.8 and 4.1.x): variants that do **not** include Bugsee (e.g. `debugImplementation` only) are no longer instrumented or wired. Flavors are handled the same way. Plain `implementation` is unchanged — do not invent extra plugin flags for that case. The Compose launch crash fix requires SDK **7.1.4+**; **7.7.0** satisfies that — do not pair plugin 4.0.6+ with an older 7.1.x SDK. No DSL changes. Plugin 4.1.1 is the version this skill pins; its auto-added SDK floor is 7.5.0 (7.2.0 on 4.0.x).
 
