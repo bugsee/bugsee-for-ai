@@ -23,7 +23,6 @@ assets/                 # logo.svg
 .agents/                # agent definitions used by the skill-drift workflow
 .github/workflows/      # CI validation + weekly skill-drift detection (needs one-time setup)
 warden.toml             # declared tool policy mirrored by the drift workflow's --allowedTools
-.claude/settings.json   # plugin enablement + read-only permission allowlist
 .mcp.json               # MCP server config for auto-discovery
 AGENTS.md / CLAUDE.md   # this file (CLAUDE.md is a symlink to AGENTS.md)
 SKILL_TREE.md           # generated sitemap of every skill
