@@ -186,7 +186,7 @@ bugsee-cli debug-files upload Library/Bee/artifacts/1300b0aP.dag --type portable
 
 Local-only conversion (writes `.bmf`, sends nothing): `bugsee-cli debug-files convert <input>... --to bmf --output <dir>` (same `--shipped-dir`; `--to bsf` exits 20). See [`bugsee-cli`](../bugsee-cli/SKILL.md).
 
-- Docs: [Unity crashes](https://docs.bugsee.com/sdk/unity/crashes/). The docs.bugsee.com debug-files page still lists `portable-pdb` as scaffold-only — follow `bugsee-cli debug-files upload --help` and GitHub [v0.9.0](https://github.com/bugsee/bugsee-cli/releases/tag/v0.9.0).
+- Docs: [Unity crashes](https://docs.bugsee.com/sdk/unity/crashes/) · [debug-files](https://docs.bugsee.com/cli/debug-files/) (`portable-pdb`, CLI 0.9.0+). Confirm flags with `bugsee-cli debug-files upload --help`.
 
 ---
 
