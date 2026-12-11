@@ -153,12 +153,12 @@ crashes and bug reports via the Bugsee MCP server, and keep stack traces readabl
 ## How to Use These Skills
 
 When installed as a Claude Code or Cursor plugin, the SDK and workflow skills are
-bundled locally and loaded on demand by the router skills below. Standalone, fetch
-skills from this repository, e.g.
-`https://raw.githubusercontent.com/bugsee/bugsee-for-ai/main/skills/bugsee-ios-sdk/SKILL.md`
-(and the matching `skills/bugsee-*-sdk/` paths). Do not prefer
-`https://docs.bugsee.com/ai/agent-skills/` — those published copies currently lag
-this plugin and must not be used for version pins or the iOS SPM URL.
+bundled locally and loaded on demand by the router skills below. Used standalone,
+read the skill files straight from this repository (for example the
+[iOS SDK skill](https://github.com/bugsee/bugsee-for-ai/blob/main/skills/bugsee-ios-sdk/SKILL.md);
+every SDK skill lives under the matching `skills/` folder). The copies published on
+docs.bugsee.com currently lag this plugin and must not be used for version pins or
+the iOS SPM URL.
 
 ## Entry Points
 
