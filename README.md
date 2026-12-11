@@ -62,8 +62,6 @@ Clone the repository and load it as a local plugin/marketplace in your assistant
 - `bugsee-upload-symbols` — upload dSYMs, source maps, and mapping files.
 - `bugsee-cli` — install, invoke, and troubleshoot the [Bugsee CLI](https://docs.bugsee.com/cli/): commands, flags, version floors, exit codes.
 
-See [`SKILL_TREE.md`](SKILL_TREE.md) for the full index.
-
 ## Bugsee MCP Server
 
 The plugin connects the Bugsee MCP server at `https://api.bugsee.com/mcp`. It exposes fourteen tools across four families — applications (`list_applications`, `create_application`), issues (`list_issues`, `get_issue`, `get_issue_resource`), builds (`list_builds`, `list_latest_builds`, `get_build`, `get_build_by_commit`, `get_build_regressions`, `list_build_vulnerabilities`, `trigger_build_vuln_scan`), and symbols (`list_symbols`, `get_symbol_by_uuid`) — plus the `/bugsee_fix` prompt. `list_symbols` browses/filters uploaded debug files; UUID lookup remains `get_symbol_by_uuid`. All are read-only except `create_application` (needs `mcp:write` plus org admin or `app_create`) and `trigger_build_vuln_scan` (needs `modify`). Authenticate with OAuth 2.1 (recommended) or a personal access token (`https://api.bugsee.com/mcp/<token>`).
@@ -79,14 +77,7 @@ The plugin connects the Bugsee MCP server at `https://api.bugsee.com/mcp`. It ex
 
 ## Contributing
 
-Skills are single `SKILL.md` files under `skills/`. To add or update one, use the `bugsee-skill-creator` skill or follow `CONTRIBUTING.md`, then run:
-
-```bash
-awk '/^```bash$/{f=1;next} /^```$/{f=0} f' scripts/build-skill-tree.md | bash -s --          # regenerate SKILL_TREE.md + validate
-awk '/^```bash$/{f=1;next} /^```$/{f=0} f' scripts/build-skill-tree.md | bash -s -- --check
-```
-
-CI validates the skill tree on every PR. A weekly drift-detection workflow is included; it requires one-time setup (API/SDK-read secrets and a verified repo mapping) before it produces useful results.
+Skills are single `SKILL.md` files under `skills/`. To add or update one, use the `bugsee-skill-creator` skill or follow `CONTRIBUTING.md`. CI validates every skill (frontmatter, breadcrumb and router registration) on every PR. A weekly drift-detection workflow is included; it requires one-time setup (API/SDK-read secrets and a verified repo mapping) before it produces useful results.
 
 ## License
 

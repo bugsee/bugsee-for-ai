@@ -8,7 +8,7 @@ metadata:
   category: internal
 ---
 
-> [All Skills](../../SKILL_TREE.md) > Skill Creator
+> [All Skills](../../README.md) > Skill Creator
 
 # Bugsee Skill Creator
 
@@ -55,7 +55,7 @@ metadata:
 Then, as the **first body line**, a breadcrumb:
 
 ```
-> [All Skills](../../SKILL_TREE.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > <Label>
+> [All Skills](../../README.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > <Label>
 ```
 
 Follow with the H1 title and the four phases. End with a **Verification** step and a **Documentation Links** list pointing at `docs.bugsee.com`.
@@ -66,7 +66,7 @@ Add the skill to the **SDK Skills** table and the **Quick Lookup** table in `ski
 
 ## Step 6 — Validate
 
-Run the skill-tree builder described in `scripts/build-skill-tree.md` (the command is at the top of that file) to regenerate `SKILL_TREE.md` and validate; run it again with `--check` for CI mode (fails if stale or invalid). Then:
+CI checks frontmatter, the breadcrumb and router registration on every PR; verify them by hand first. Then:
 
 ```bash
 grep -rn "TODO\|FIXME" skills/bugsee-<platform>-sdk/

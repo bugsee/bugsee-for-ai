@@ -7,7 +7,7 @@ metadata:
   role: router
 ---
 
-> [All Skills](../../SKILL_TREE.md)
+> [All Skills](../../README.md)
 
 # Bugsee Workflows
 
