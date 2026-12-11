@@ -9,7 +9,7 @@ metadata:
   parent: bugsee-workflow
 ---
 
-> [All Skills](../../SKILL_TREE.md) > [Workflows](../bugsee-workflow/SKILL.md) > Fix Issues
+> [All Skills](../../README.md) > [Workflows](../bugsee-workflow/SKILL.md) > Fix Issues
 
 # Fix Bugsee Issues
 

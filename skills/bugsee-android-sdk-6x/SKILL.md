@@ -9,7 +9,7 @@ metadata:
   parent: bugsee-sdk-setup
 ---
 
-> [All Skills](../../SKILL_TREE.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > Android SDK 6.x (Legacy)
+> [All Skills](../../README.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > Android SDK 6.x (Legacy)
 
 # Bugsee Android SDK (6.x, Legacy)
 

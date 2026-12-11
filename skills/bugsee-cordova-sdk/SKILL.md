@@ -9,7 +9,7 @@ metadata:
   parent: bugsee-sdk-setup
 ---
 
-> [All Skills](../../SKILL_TREE.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > Cordova SDK
+> [All Skills](../../README.md) > [SDK Setup](../bugsee-sdk-setup/SKILL.md) > Cordova SDK
 
 # Bugsee Cordova SDK
 

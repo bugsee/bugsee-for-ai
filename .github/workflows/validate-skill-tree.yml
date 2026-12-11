@@ -17,14 +17,92 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Validate SKILL_TREE.md and skill frontmatter
+      - name: Validate skill frontmatter, breadcrumbs and router registration
         shell: bash
         run: |
           set -euo pipefail
-          # Fail closed: an empty extraction must not look like a passing check.
-          script="$(awk '/^```bash$/{f=1;next} /^```$/{f=0} f' scripts/build-skill-tree.md)"
-          [ -n "$script" ] || { echo "::error::failed to extract the builder script from scripts/build-skill-tree.md"; exit 1; }
-          printf '%s\n' "$script" | bash -s -- --check
+          SKILLS_DIR="$PWD/skills"
+
+          ERRORS=0
+          err() { echo "ERROR: $*" >&2; ERRORS=$((ERRORS + 1)); }
+
+          # Read a single frontmatter field from a SKILL.md file.
+          fm() {
+            awk -v k="$2" '
+              NR==1 && $0=="---" { f=1; next }
+              f && $0=="---" { exit }
+              f {
+                i=index($0,":")
+                if (i) {
+                  key=substr($0,1,i-1); gsub(/^[ \t]+|[ \t]+$/,"",key)
+                  if (key==k) {
+                    v=substr($0,i+1); gsub(/^[ \t]+|[ \t]+$/,"",v); gsub(/^"|"$/,"",v)
+                    print v; exit
+                  }
+                }
+              }' "$1"
+          }
+
+
+          # First non-frontmatter, non-blank body line of a SKILL.md.
+          first_body_line() {
+            awk '/^---$/ { c++; next } c>=2 && NF { print; exit }' "$1"
+          }
+
+
+          # ---- Gather skills -------------------------------------------------
+          SKILLS=()
+          for d in "$SKILLS_DIR"/*/; do
+            [ -f "${d}SKILL.md" ] || continue
+            SKILLS+=("$(basename "$d")")
+          done
+          [ ${#SKILLS[@]} -gt 0 ] || { err "no skills found in $SKILLS_DIR"; exit 1; }
+          IFS=$'\n' SKILLS=($(printf '%s\n' "${SKILLS[@]}" | sort)); unset IFS
+
+          # ---- Validate ------------------------------------------------------
+          for name in "${SKILLS[@]}"; do
+            file="$SKILLS_DIR/$name/SKILL.md"
+            fname="$(fm "$file" name)"
+            desc="$(fm "$file" description)"
+            cat="$(fm "$file" category)"
+            parent="$(fm "$file" parent)"
+            role="$(fm "$file" role)"
+
+            [ "$fname" = "$name" ] || err "$name: frontmatter name '$fname' != directory name"
+            [ -n "$desc" ] || err "$name: missing description"
+
+            bl="$(first_body_line "$file")"
+            case "$bl" in
+              "> [All Skills]"*) : ;;
+              *) err "$name: first body line must be an '> [All Skills](...)' breadcrumb" ;;
+            esac
+
+            if [ "$role" != "router" ]; then
+              case "$cat" in
+                sdk-setup|workflow|internal) ;;
+                *) err "$name: unknown or missing category '$cat' (expected sdk-setup|workflow|internal)" ;;
+              esac
+            fi
+
+            if [ "$role" = "router" ]; then
+              [ -z "$parent" ] || err "$name: router must not have a parent"
+            elif [ -n "$parent" ]; then
+              pfile="$SKILLS_DIR/$parent/SKILL.md"
+              if [ ! -f "$pfile" ]; then
+                err "$name: parent router '$parent' not found"
+              elif [ "$(fm "$pfile" role)" != "router" ]; then
+                err "$name: parent '$parent' is not a router (missing 'role: router')"
+              elif ! grep -qE "\]\(\.\./$name/SKILL\.md\)" "$pfile"; then
+                err "$name: no router link to '$name' in parent '$parent' (expected a [...]( ../$name/SKILL.md ) link)"
+              fi
+            fi
+          done
+
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "FAILED with $ERRORS error(s)." >&2
+            exit 1
+          fi
+          echo "OK — ${#SKILLS[@]} skills validated."
 
       - name: Ensure no external monitoring-vendor references
         run: |

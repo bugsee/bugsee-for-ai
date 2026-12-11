@@ -9,7 +9,7 @@ metadata:
   parent: bugsee-workflow
 ---
 
-> [All Skills](../../SKILL_TREE.md) > [Workflows](../bugsee-workflow/SKILL.md) > Upload Symbols
+> [All Skills](../../README.md) > [Workflows](../bugsee-workflow/SKILL.md) > Upload Symbols
 
 # Upload Symbols to Bugsee
 
