@@ -162,7 +162,7 @@ bugsee-cli debug-files upload Library/Bee/artifacts/1300b0aP.dag --type portable
     --shipped-dir Library/Bee/artifacts/Android/ManagedStripped
 ```
 
-Full workflow: [`bugsee-upload-symbols`](../bugsee-upload-symbols/SKILL.md) · [Unity crashes](https://docs.bugsee.com/sdk/unity/crashes/). The docs.bugsee.com debug-files page still lists `portable-pdb` as scaffold-only — follow the binary and GitHub [v0.9.0](https://github.com/bugsee/bugsee-cli/releases/tag/v0.9.0).
+Full workflow: [`bugsee-upload-symbols`](../bugsee-upload-symbols/SKILL.md) · [Unity crashes](https://docs.bugsee.com/sdk/unity/crashes/). `--type portable-pdb` is documented on the [debug-files](https://docs.bugsee.com/cli/debug-files/) page (CLI 0.9.0+). Confirm flags with the installed binary (`bugsee-cli debug-files upload --help`).
 
 ---
 
