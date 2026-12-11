@@ -10,8 +10,10 @@ name: Notify docs
 # needs "Contents: write" on bugsee/docs only (that is what repository_dispatch requires). A
 # short-lived token is minted per run and scoped down to that one repo.
 #
-# Without those two values this workflow does NOT fail — it logs a notice and docs picks the
-# change up on its next scheduled sync (every 6 hours).
+# If the client ID variable is not set, this workflow does NOT fail — it logs a notice and docs
+# picks the change up on its next scheduled sync (every 6 hours). If the variable is set but the
+# app cannot mint a token (bad or missing key, app not installed on bugsee/docs), the job fails
+# so the problem is visible.
 
 on:
   push:
@@ -28,13 +30,10 @@ jobs:
     timeout-minutes: 5
     # The app's private key lives in this environment, which only the main branch may use.
     environment: skills-sync
-    env:
-      SYNC_APP_CLIENT_ID: ${{ vars.SYNC_APP_CLIENT_ID }}
-      SYNC_APP_PRIVATE_KEY: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
     steps:
       - name: Mint a short-lived token for bugsee/docs
         id: app
-        if: env.SYNC_APP_CLIENT_ID != '' && env.SYNC_APP_PRIVATE_KEY != ''
+        if: ${{ vars.SYNC_APP_CLIENT_ID != '' }}
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
@@ -45,16 +44,18 @@ jobs:
 
       - name: Ask bugsee/docs to sync
         if: steps.app.outputs.token != ''
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-        run: |
-          curl -fsS -X POST \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/bugsee/docs/dispatches \
-            -d '{"event_type":"bugsee-for-ai-updated","client_payload":{"sha":"${{ github.sha }}"}}'
-          echo "Dispatched bugsee-for-ai-updated to bugsee/docs for ${{ github.sha }}"
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: 'bugsee',
+              repo: 'docs',
+              event_type: 'bugsee-for-ai-updated',
+              client_payload: { sha: context.sha },
+            });
+            core.info(`Dispatched bugsee-for-ai-updated to bugsee/docs for ${context.sha}`);
 
       - name: Skipped (GitHub App not configured)
-        if: steps.app.outputs.token == ''
-        run: echo "::notice::SYNC_APP_CLIENT_ID / SYNC_APP_PRIVATE_KEY are not set; bugsee/docs will pick this change up on its next scheduled sync (every 6 hours)."
+        if: ${{ vars.SYNC_APP_CLIENT_ID == '' }}
+        run: echo "::notice::SYNC_APP_CLIENT_ID is not set, so the GitHub App is not configured; bugsee/docs will pick this change up on its next scheduled sync (every 6 hours)."
