@@ -187,7 +187,7 @@ export { onRequestError } from '@bugsee/nextjs';
 import { type Bugsee, registerClient } from '@bugsee/nextjs/client';
 const token = 'YOUR_APP_TOKEN';   // placeholder: the real value is your NEXT_PUBLIC_BUGSEE_APP_TOKEN, which Next inlines at build time
 // Browser only: this module is also evaluated on the server (SSR, `next build`), where the guard below prevents a second SDK launch
-export const bugseeReady: Promise<Bugsee | undefined> = typeof window === 'undefined' ? Promise.resolve(undefined) : registerClient(token ?? '');   // an unset variable is passed on to the SDK, which reports it (inferred)
+export const bugseeReady: Promise<Bugsee | undefined> = typeof window === 'undefined' ? Promise.resolve(undefined) : registerClient(token);   // an unset variable is passed on to the SDK, which reports it (inferred)
 ```
 
 ```ts
@@ -291,7 +291,7 @@ registerBugseePreload(electron);
 import { launchRenderer } from '@bugsee/electron/renderer';
 
 const token = 'YOUR_APP_TOKEN';   // placeholder: use your BUGSEE_APP_TOKEN value, never a literal
-launchRenderer(token ?? '', {           // returns a Promise of the client
+launchRenderer(token, {           // returns a Promise of the client
   onSessionId: (id) => console.debug('Bugsee session joined', id),   // proves the handshake with main
 });
 ```
