@@ -112,7 +112,7 @@ npm install --save-exact @bugsee/bugsee@<version>
 // entry module, before anything else runs (Vite shown: import.meta.env; other bundlers: inject the token with `define`/DefinePlugin)
 import { launch } from '@bugsee/bugsee';
 
-const bugseePromise = launch('YOUR_APP_TOKEN', {
+const bugseePromise = launch('YOUR_APP_TOKEN', {   // placeholder: use your BUGSEE_APP_TOKEN value, never a literal
   appVersion: '2.4.1',
   appBuild: '381',
 });
@@ -134,7 +134,7 @@ import App from './App';
 
 // Render after launch() resolves: an error in the first tick after a bare launch() (e.g. a first-render error caught by the
 // boundary) was measured as silently lost on beta.9
-launch('YOUR_APP_TOKEN').catch(() => undefined).then(() => {
+launch('YOUR_APP_TOKEN').catch(() => undefined).then(() => {   // placeholder: use your BUGSEE_APP_TOKEN value, never a literal
   createRoot(document.getElementById('root')!).render(
     <BugseeErrorBoundary fallback={<p>Something went wrong.</p>}>
       <App />
@@ -187,7 +187,7 @@ export { onRequestError } from '@bugsee/nextjs';
 import { type Bugsee, registerClient } from '@bugsee/nextjs/client';
 const token = 'YOUR_APP_TOKEN';   // placeholder: the real value is your NEXT_PUBLIC_BUGSEE_APP_TOKEN, which Next inlines at build time
 // Browser only: this module is also evaluated on the server (SSR, `next build`), where the guard below prevents a second SDK launch
-export const bugseeReady: Promise<Bugsee | undefined> = typeof window === 'undefined' ? Promise.resolve(undefined) : registerClient(token);   // an unset variable is passed on to the SDK, which reports it (inferred)
+export const bugseeReady: Promise<Bugsee | undefined> = typeof window === 'undefined' ? Promise.resolve(undefined) : registerClient(token);   // an empty token is reported by the SDK (inferred)
 ```
 
 ```ts
@@ -344,7 +344,7 @@ export default withBugseeFetch(bugsee, async (request: Request) => new Response(
 ```ts
 // worker.ts
 import { launch } from '@bugsee/webworker';
-const bugsee = launch('YOUR_APP_TOKEN');
+const bugsee = launch('YOUR_APP_TOKEN');   // placeholder: use your BUGSEE_APP_TOKEN value, never a literal
 ```
 
 For a Service Worker pass `{ platformType: 'service-worker' }` and wrap handlers with `withBugseeEvent(bugsee, handler)` so uploads ride `event.waitUntil`. No clicks, navigation, view hierarchy or replay in workers.
@@ -407,7 +407,7 @@ Pass options as the second argument of `launch(appToken, options)`. Defaults bel
 Two mechanisms, both for crash and handled-error reports only (a user-initiated bug report is never dropped), both run before anything is persisted or uploaded:
 
 ```ts
-launch('YOUR_APP_TOKEN', {   // browser (returns a Promise); servers: launch() returns the client directly
+launch('YOUR_APP_TOKEN', {   // placeholder: use your BUGSEE_APP_TOKEN value, never a literal; browser (returns a Promise); servers: launch() returns the client directly
   // string = substring match; RegExp = search (anchor for exact match)
   ignoreErrors: ['ResizeObserver loop', /^Script error\.$/],
 }).then((client) => {
@@ -486,7 +486,7 @@ Full workflow and other symbol types: [`bugsee-upload-symbols`](../bugsee-upload
    // bugsee.logException(new Error('Bugsee test error'));
    // If the recipe did not keep the client (any recipe that calls launch()/register*() without binding the result, e.g. React, Vue, Express, Electron, Next server, Remix, SvelteKit; Nuxt and Astro are config-only), assign the launch()/registerClient() result in the entry, or trigger an uncaught error from a route/handler instead.
    // Next client code: from an effect or event handler, bugseeReady.then((bugsee) => bugsee?.logException(new Error('Bugsee test error')))
-   // For a throwaway script instead of an app: const bugsee = launch('YOUR_APP_TOKEN', { onError: console.error });
+   // For a throwaway script instead of an app: const bugsee = launch('YOUR_APP_TOKEN', { onError: console.error });   // placeholder: use your BUGSEE_APP_TOKEN value, never a literal
    ```
    In a browser you can also `await bugsee.showReportDialog()` on the resolved client.
 3. Check the Bugsee dashboard for a new issue of the `javascript` app (or use the MCP: `list_issues` for the app).
