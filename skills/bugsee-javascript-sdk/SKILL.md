@@ -313,7 +313,7 @@ compatibility_flags = ["nodejs_compat"]
 
 ```ts
 import { withBugsee } from '@bugsee/cloudflare';
-export default withBugsee((env) => 'YOUR_APP_TOKEN', {   // placeholder: return the Worker binding named BUGSEE_APP_TOKEN from `env` (typed `unknown` by the SDK), never a literal
+export default withBugsee((_env) => 'YOUR_APP_TOKEN', {   // placeholder only: rename `_env` to `env` and return its BUGSEE_APP_TOKEN binding (typed `unknown` by the SDK); never ship a literal token, an unchanged placeholder silently disables the SDK
   fetch: async (request, env, ctx) => new Response('ok'),
   // scheduled / queue / email / tail handlers are wrapped the same way
 });
@@ -321,7 +321,7 @@ export default withBugsee((env) => 'YOUR_APP_TOKEN', {   // placeholder: return 
 
 **Hono on Workers:** `withBugsee(cfg, { fetch: (request, env, ctx) => app.fetch(request, env as object, ctx as ExecutionContext) })` (`ExecutionContext` comes from `@cloudflare/workers-types`/`wrangler types`, or `import type { ExecutionContext } from 'hono'`; a Hono app is not accepted directly: TS2769). Hono turns a thrown route error into a 500 response itself, so `withBugsee` never sees it (measured: no report); rethrow in Hono's error hook: `app.onError((err) => { if (err instanceof HTTPException) return err.getResponse(); throw err; });` (this replaces Hono's own 500 body with the platform error page).
 
-Durable Objects: `instrumentDurableObject((env) => 'YOUR_APP_TOKEN', ClassBase)` (same placeholder rule: return the binding value). The `BUGSEE_APP_TOKEN` binding is a Worker secret/binding of that name (`wrangler secret put BUGSEE_APP_TOKEN`); an unset secret reaches `launch`, which reports it instead of throwing (the Cloudflare config code is written for this case; not run end to end). Using `withBugsee` and `instrumentDurableObject` together makes the second launch report "called more than once in this isolate; the repeat call is ignored" through `onError` (expected, reporting still works), and a Durable Object error that propagates through the Worker's `fetch` produces two issues (measured under `wrangler dev`). Edge capture is **incident-driven**: data is buffered in memory and uploaded only on an incident (handled `logException`, thrown handler error, unhandled rejection); a clean request uploads nothing. In Next.js, `@bugsee/nextjs` already dispatches to the edge build.
+Durable Objects: `instrumentDurableObject((_env) => 'YOUR_APP_TOKEN', ClassBase)` (same placeholder rule: the callback must return the `BUGSEE_APP_TOKEN` binding from its `env` argument, not a literal). The `BUGSEE_APP_TOKEN` binding is a Worker secret/binding of that name (`wrangler secret put BUGSEE_APP_TOKEN`); an unset secret reaches `launch`, which reports it instead of throwing (the Cloudflare config code is written for this case; not run end to end). Using `withBugsee` and `instrumentDurableObject` together makes the second launch report "called more than once in this isolate; the repeat call is ignored" through `onError` (expected, reporting still works), and a Durable Object error that propagates through the Worker's `fetch` produces two issues (measured under `wrangler dev`). Edge capture is **incident-driven**: data is buffered in memory and uploaded only on an incident (handled `logException`, thrown handler error, unhandled rejection); a clean request uploads nothing. In Next.js, `@bugsee/nextjs` already dispatches to the edge build.
 
 Vercel Edge (non-Next): `npm install --save-exact @bugsee/vercel-edge@<version>`, then:
 
