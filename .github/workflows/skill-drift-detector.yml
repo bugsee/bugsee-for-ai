@@ -70,7 +70,8 @@ jobs:
           - skill: bugsee-cordova-sdk
             repo: bugsee/cordova-plugin-bugsee  # VERIFY (private)
           - skill: bugsee-kmp-sdk
-            repo: bugsee/bugsee-compose         # VERIFY (KMP/Compose source)
+            repo: bugsee/bugsee-kotlin-multiplatform  # public
+            ref: "release"                     # the published version: deploys run from release; main gets changes before they ship
           - skill: bugsee-javascript-sdk
             repo: bugsee/bugsee-javascript      # public; default branch main (checked with gh api)
             # NOTE: the skill pins the published beta and marks main-only features [next beta]; the agent reads main, so do not strip those markers until the feature ships in npm.
