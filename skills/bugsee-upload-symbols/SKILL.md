@@ -91,7 +91,7 @@ It discovers every bundle recursively and skips ones the server already has. The
 The **Bugsee Android Gradle plugin** is the right answer for a Gradle project: applied to the app module, it uploads the R8/ProGuard mapping on each release build using the app token, and NDK symbols when enabled.
 
 - Docs: [Gradle plugin](https://docs.bugsee.com/sdk/android/gradle-plugin/)
-- Apply `id("com.bugsee.android.gradle")` and set the token in the `bugsee { }` DSL via `appToken("<your-app-token>")`. **Match the plugin line to the SDK line** — plugin **4.x** for SDK 7.x (pin **4.1.1**; 4.0.6 silently disables every SDK extension), plugin **3.x** (latest 3.6) for SDK 6.x and for KMP 0.1.2, which wraps Android SDK 6.0.4 ([compatibility](https://docs.bugsee.com/sdk/android/gradle-plugin/requirements/)).
+- Apply `id("com.bugsee.android.gradle")` and set the token in the `bugsee { }` DSL via `appToken("<your-app-token>")`. **Match the plugin line to the SDK line** — plugin **4.x** for SDK 7.x (pin **4.1.1**; 4.0.6 silently disables every SDK extension), plugin **3.x** (latest 3.6) for SDK 6.x, which KMP 0.1.x wraps (KMP 0.2.0 wraps Android SDK 7.7.0, so it takes 4.x) ([compatibility](https://docs.bugsee.com/sdk/android/gradle-plugin/requirements/)).
 - Enable native symbols with `ndk { enabled.set(true) }` on 4.x, or the boolean `ndk(true)` on 3.x — the wrong form fails to compile.
 
 Without Gradle — a prebuilt APK, or a CI job that only has the artifacts:
@@ -200,7 +200,7 @@ Upload the symbol files for the release build so managed and native frames resol
 
 ## Kotlin Multiplatform (KMP)
 
-There is no KMP-specific upload tool. Follow the **native** workflows on each target: iOS dSYMs and Android mapping files, both above.
+There is no KMP-specific upload tool. Follow the **native** workflows on each target: iOS dSYMs and Android mapping files, both above. KMP 0.2.0 wraps Android SDK 7.7.0 (Gradle plugin 4.x) and iOS SDK 7.2.0, which it brings as a Swift package, so the scheme post-action finds `BugseeAgent` in the SPM checkout; [`bugsee-kmp-sdk`](../bugsee-kmp-sdk/SKILL.md) Phase 5 has both steps.
 
 - Docs: [KMP debug symbols](https://docs.bugsee.com/sdk/kmp/debug-symbols/)
 
