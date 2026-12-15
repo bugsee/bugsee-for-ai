@@ -78,16 +78,16 @@ bugsee-cli --version   # parse the X.Y.Z and compare, or just require a known-go
 
 ## Auth
 
-Two global values, each with a flag and an environment variable. A flag wins over its variable.
+Two global values, each set with a flag.
 
-| | Flag | Env var | Default |
-|---|---|---|---|
-| App token | `--app-token` | `BUGSEE_APP_TOKEN` | — (required by upload commands) |
-| API endpoint | `--endpoint` | `BUGSEE_ENDPOINT` | `https://api.bugsee.com` |
+| | Flag | Default |
+|---|---|---|
+| App token | `--app-token` | — (required by upload commands) |
+| API endpoint | `--endpoint` | `https://api.bugsee.com` |
 
-Prefer the environment variable in CI so the token never lands in a log or a shell history. Only the upload commands (`debug-files upload`, `upload build`, `upload build-info`, `xcode post-action`, `xcode upload-dsyms`) consume them; the metadata resolvers, `pack`, and `debug-files convert` do no network I/O and ignore them.
+In CI, have the user wire the token in from the pipeline's secret store so it never lands in a log or a shell history. Ask the user for the token; never search the machine for one. Only the upload commands (`debug-files upload`, `upload build`, `upload build-info`, `xcode post-action`, `xcode upload-dsyms`) consume them; the metadata resolvers, `pack`, and `debug-files convert` do no network I/O and ignore them.
 
-**Never write a real app token into a file you commit.** Read it from the CI secret store.
+**Never write a real app token into a file you commit.** The user supplies it through the CI secret store.
 
 ---
 
@@ -108,7 +108,7 @@ Prefer the environment variable in CI so the token never lands in a log or a she
 | `dsym uuid <path>` / `dsym slices <path>` | Mach-O UUIDs from a `.dSYM` bundle or binary. JSON to stdout |
 | `update` | Self-update in place, same-major only |
 
-`bugsee-cli <command> --help` prints the full, authoritative flag list for the installed version — **read it before writing a flag into a script**, especially for `xcode post-action`, whose `BUGSEE_*` environment variables are documented at the bottom of its help.
+`bugsee-cli <command> --help` prints the full, authoritative flag list for the installed version — **read it before writing a flag into a script**, especially for `xcode post-action`, whose extra options are documented at the bottom of its help.
 
 ### Uploading debug files
 
