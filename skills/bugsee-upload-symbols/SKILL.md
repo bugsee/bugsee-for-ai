@@ -41,7 +41,7 @@ Three shapes, in order of preference.
 The iOS SDK's `BugseeAgent` script runs from the scheme's **Archive → Post-actions** stage and delegates to `bugsee-cli xcode post-action`. It uploads dSYMs *and* registers the build (build info, dependency graph, build timings, optional size analysis and an in-build size gate). It is gated to Release + Archive by default and never fails an already-signed build.
 
 - Docs: [iOS symbolication](https://docs.bugsee.com/sdk/ios/symbolication/) · [CLI reference](https://docs.bugsee.com/cli/xcode/)
-- Every option has a matching CLI flag; `bugsee-cli xcode post-action --help` lists them all. The app token is supplied by the user, never looked up on the machine.
+- Options are set as scheme build settings (`BUGSEE_*` non-secret toggles) or as CLI flags; `bugsee-cli xcode post-action --help` lists both. The app token is supplied by the user, never looked up on the machine.
 
 ### 2. Run Script build phase — dSYMs only
 

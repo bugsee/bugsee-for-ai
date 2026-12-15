@@ -78,14 +78,14 @@ bugsee-cli --version   # parse the X.Y.Z and compare, or just require a known-go
 
 ## Auth
 
-Two global values, each set with a flag.
+Two global values. Each has a flag; the token and endpoint can also be supplied by a pipeline setting of the same purpose (`BUGSEE_APP_TOKEN`, `BUGSEE_ENDPOINT`), and the flag wins.
 
 | | Flag | Default |
 |---|---|---|
 | App token | `--app-token` | — (required by upload commands) |
 | API endpoint | `--endpoint` | `https://api.bugsee.com` |
 
-In CI, have the user wire the token in from the pipeline's secret store so it never lands in a log or a shell history. Ask the user for the token; never search the machine for one. Only the upload commands (`debug-files upload`, `upload build`, `upload build-info`, `xcode post-action`, `xcode upload-dsyms`) consume them; the metadata resolvers, `pack`, and `debug-files convert` do no network I/O and ignore them.
+In CI, the user maps the pipeline's secret to `BUGSEE_APP_TOKEN`; the CLI picks it up, so the token never appears on a command line, in a log or in shell history. Ask the user for the token; never search the machine for one. Only the upload commands (`debug-files upload`, `upload build`, `upload build-info`, `xcode post-action`, `xcode upload-dsyms`) consume them; the metadata resolvers, `pack`, and `debug-files convert` do no network I/O and ignore them.
 
 **Never write a real app token into a file you commit.** The user supplies it through the CI secret store.
 
