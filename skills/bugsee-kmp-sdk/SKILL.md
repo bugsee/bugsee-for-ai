@@ -46,7 +46,7 @@ grep -rn "compileSdk" --include="build.gradle.kts" --include="*.toml" . 2>/dev/n
 
 # Android Application class, and an app token declared in the manifest
 grep -rl "Application()" --include="*.kt" . 2>/dev/null
-grep -rn "com.bugsee.app-token\|com.bugsee.auto-init" --include="AndroidManifest.xml" . 2>/dev/null
+grep -rl "com.bugsee.app-token\|com.bugsee.auto-init" --include="AndroidManifest.xml" . 2>/dev/null
 
 # iOS entry point and integration: direct (embedAndSign) or the Kotlin CocoaPods plugin
 grep -rl "ComposeUIViewController" --include="*.kt" . 2>/dev/null
