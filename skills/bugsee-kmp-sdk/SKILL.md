@@ -261,13 +261,13 @@ For readable stack traces from release builds, upload platform debug symbols wit
 
 ### Android
 
-The Bugsee Gradle plugin from Phase 2 uploads the ProGuard/R8 `mapping.txt` at build time, by default for release variants (`buildInfo { allBuildTypes.set(true) }` adds the others). If the app ships native `.so` libraries, enable NDK symbols in the same block. The `ndk` block adds `bugsee-android-ndk` as a version range, so pin it to the SDK's version:
+The Bugsee Gradle plugin from Phase 2 uploads the ProGuard/R8 `mapping.txt` at build time, by default for release variants (`buildInfo { allBuildTypes.set(true) }` adds the others). If the app ships native `.so` libraries, enable NDK symbols in the existing `bugsee { }` block from Phase 2 (do not add a second block). The `ndk` block adds `bugsee-android-ndk` as a version range, so pin it to the SDK's version:
 
 ```kotlin
 // Android application module, build.gradle.kts
 bugsee {
-    appToken("<your_app_token>")
-    ndk {
+    appToken("<your_app_token>")   // already there from Phase 2
+    ndk {                          // add this
         enabled.set(true)
     }
 }
@@ -281,7 +281,7 @@ See [`bugsee-android-sdk`](../bugsee-android-sdk/SKILL.md) for the plugin's othe
 
 ### iOS
 
-Add a **Run Script** to the **Post-actions** of the iOS app's scheme (the `iosApp` Xcode project that embeds the Kotlin framework, not the Gradle layer), and set its **"Provide build settings from"** to the app target: without it the script gets no `BUILD_DIR` and cannot find `BugseeAgent`. The KMP docs use the scheme's **Build** action; the iOS SDK registers build info only from the **Archive** action by default (see [`bugsee-upload-symbols`](../bugsee-upload-symbols/SKILL.md)). The library brings the iOS SDK as a Swift package, so `BugseeAgent` lives in the package checkout:
+Add a **Run Script** to the **Archive → Post-actions** of the iOS app's scheme (the `iosApp` Xcode project that embeds the Kotlin framework, not the Gradle layer), and set its **"Provide build settings from"** to the app target: without it the script gets no `BUILD_DIR` and cannot find `BugseeAgent`. Archive is the default because release archives are what ships, and the iOS SDK registers builds only from Archive by default (see [`bugsee-upload-symbols`](../bugsee-upload-symbols/SKILL.md)). Add the same script to **Build → Post-actions** too, as the KMP docs show, only if the user also wants dSYMs of builds run from Xcode. The library brings the iOS SDK as a Swift package, so `BugseeAgent` lives in the package checkout:
 
 ```sh
 SCRIPT_SRC="${BUILD_DIR%/Build/*}/SourcePackages/checkouts/spm/Tools/BugseeAgent"
